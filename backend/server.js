@@ -2273,18 +2273,24 @@ app.get('/api/audio-alerts', (req, res) => {
 // ── Verified Hazard Report CSV Export REST API ────────────────────────────────
 app.get('/api/reports/export/csv', async (req, res) => {
   try {
-    const reports = await DisasterReport.find().limit(100).lean();
+    const reports = await Report.find().sort({ createdAt: -1 }).limit(100).lean();
 
     const headers = ['ReportID', 'Title', 'HazardType', 'Severity', 'Location', 'Latitude', 'Longitude', 'Status', 'CreatedAt'];
+    // Quote every text cell and neutralise spreadsheet formulas (=, +, -, @)
+    const cell = (v) => {
+      const s = String(v ?? '');
+      return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+    };
+
     const rows = (reports || []).map((r) => [
       r._id.toString(),
-      `"${(r.title || '').replace(/"/g, '""')}"`,
+      cell(r.title),
       r.hazardType || 'Unclassified',
       r.severity || 'Medium',
-      `"${(r.locationAddress || '').replace(/"/g, '""')}"`,
+      cell(r.location?.address),
       r.location?.lat || '',
       r.location?.lng || '',
-      r.status || 'Pending',
+      r.verificationStatus || 'pending',
       r.createdAt ? new Date(r.createdAt).toISOString() : '',
     ]);
 
