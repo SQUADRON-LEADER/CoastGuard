@@ -657,6 +657,11 @@ app.get('/api/analytics', requireDb, async (req, res) => {
         createdAt: { $gte: dayStart, $lte: dayEnd }
       });
       
+      const [engagement] = await Report.aggregate([
+        { $match: { createdAt: { $gte: dayStart, $lte: dayEnd } } },
+        { $group: { _id: null, total: { $sum: { $add: ['$upvotes', '$downvotes', { $size: { $ifNull: ['$comments', []] } }] } } } }
+      ]);
+
       const dayVerifications = await Report.countDocuments({
         verificationStatus: 'verified',
         verifiedAt: { $gte: dayStart, $lte: dayEnd }
@@ -666,7 +671,7 @@ app.get('/api/analytics', requireDb, async (req, res) => {
         period: dayStart.toISOString().split('T')[0],
         reports: dayReports,
         verifications: dayVerifications,
-        communityEngagement: Math.floor(Math.random() * 100) // Mock engagement data
+        communityEngagement: engagement?.total || 0
       });
     }
 
