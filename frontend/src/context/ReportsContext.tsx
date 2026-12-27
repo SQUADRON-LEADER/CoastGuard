@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { Upload } from '../types';
-import { ApiService, API_BASE_URL } from '../services/api';
+import { ApiService } from '../services/api';
 
 interface ReportsContextType {
   reports: Upload[];
@@ -39,12 +39,8 @@ export const ReportsProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setError(null);
 
     try {
-      console.log('ReportsContext: Starting to load reports from API...');
-      console.log('ReportsContext: API Base URL:', API_BASE_URL);
       
       const data = await ApiService.getReports();
-      console.log('ReportsContext: API call successful, received data:', data);
-      console.log('ReportsContext: Number of reports:', data?.length || 0);
       
       if (!data || !Array.isArray(data)) {
         throw new Error('Invalid data received from API');
@@ -66,17 +62,13 @@ export const ReportsProvider: React.FC<{ children: React.ReactNode }> = ({ child
           userId: userId, // Handle populated userId
         } as Upload;
         
-        console.log('ReportsContext: Transformed report:', transformedReport);
         return transformedReport;
       });
       
-      console.log('ReportsContext: All transformed reports:', transformedReports);
       setReports(transformedReports);
-      console.log('ReportsContext: Successfully set real reports from backend');
     } catch (error) {
       setError((error as Error).message);
       console.error('ReportsContext: Failed to load reports:', error);
-      console.log('ReportsContext: Error details:', (error as Error).message);
       // Leave existing state on error (don't overwrite with stale mock data)
     } finally {
       setLoading(false);
@@ -88,11 +80,9 @@ export const ReportsProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (!report.userId) {
         throw new Error('User not authenticated. Please log in and try again.');
       }
-      console.log('Adding report to MongoDB:', report);
       await ApiService.createReport(report);
       // Always reload reports from backend after submission
       await loadReports();
-      console.log('Report added and reports reloaded.');
     } catch (error) {
       console.error('Failed to add report:', error);
       toast.error('Failed to submit report. Please try again.');

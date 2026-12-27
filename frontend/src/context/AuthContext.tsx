@@ -108,9 +108,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const register = async (userData: RegisterData): Promise<boolean> => {
     try {
-      console.log('AuthContext.register: Attempting to register user:', userData);
       const response = await api.post('/auth/register', userData);
-      console.log('AuthContext.register: Registration response:', response);
       const newUserData = response.data.user;
 
       const user: User = {
@@ -138,7 +136,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         navigate('/dashboard', { replace: true });
       }
 
-      console.log('AuthContext.register: Registration successful');
       return true;
     } catch (error) {
       console.error('AuthContext.register: Registration error:', error);
