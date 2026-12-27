@@ -30,6 +30,24 @@ const Header: React.FC = () => {
 
   const currentPage = location.pathname;
 
+  // One list for desktop and mobile, so phones never lose a page
+  const navLinks = [
+    { to: '/dashboard', label: user?.role === 'verifier_protector' ? 'Dashboard (Verifier)' : user?.role === 'community_validator' ? 'Dashboard (Community)' : t('nav.dashboard') },
+    { to: '/map', label: 'Interactive Map' },
+    { to: '/weather', label: 'Weather & Tide' },
+    { to: '/shelters', label: 'Relief Camps' },
+    { to: '/emergency-contacts', label: 'SOS Helplines' },
+    { to: '/guides', label: 'Survival Guides' },
+    ...(user?.role === 'community_user' ? [{ to: '/upload', label: 'Submit Report' }] : []),
+    ...(user?.role === 'verifier_protector' ? [
+      { to: '/verify', label: t('nav.verify') },
+      { to: '/analytics', label: t('nav.analytics') },
+    ] : []),
+    ...(user?.role === 'community_validator' ? [{ to: '/community-dashboard', label: t('nav.validation') }] : []),
+    { to: '/community', label: t('nav.community') },
+    { to: '/leaderboard', label: t('nav.leaderboard') },
+  ];
+
   return (
     <motion.header 
       initial={{ y: -100 }}
@@ -62,22 +80,7 @@ const Header: React.FC = () => {
             <div className="flex items-center space-x-1 lg:space-x-2">
               {/* Desktop Navigation */}
               <nav className="hidden lg:flex items-center space-x-1">
-                {[
-                  { to: '/dashboard', label: user?.role === 'verifier_protector' ? 'Dashboard (Verifier)' : user?.role === 'community_validator' ? 'Dashboard (Community)' : t('nav.dashboard') },
-                  { to: '/map', label: 'Interactive Map' },
-                  { to: '/weather', label: 'Weather & Tide' },
-                  { to: '/shelters', label: 'Relief Camps' },
-                  { to: '/emergency-contacts', label: 'SOS Helplines' },
-                  { to: '/guides', label: 'Survival Guides' },
-                  ...(user?.role === 'community_user' ? [{ to: '/upload', label: 'Submit Report' }] : []),
-                  ...(user?.role === 'verifier_protector' ? [
-                    { to: '/verify', label: t('nav.verify') },
-                    { to: '/analytics', label: t('nav.analytics') },
-                  ] : []),
-                  ...(user?.role === 'community_validator' ? [{ to: '/community-dashboard', label: t('nav.validation') }] : []),
-                  { to: '/community', label: t('nav.community') },
-                  { to: '/leaderboard', label: t('nav.leaderboard') },
-                ].map(link => (
+                {navLinks.map(link => (
                   <Link
                     key={link.to}
                     to={link.to}
@@ -221,18 +224,7 @@ const Header: React.FC = () => {
               className="lg:hidden border-t border-ocean-100/40 bg-white/80 backdrop-blur-xl overflow-hidden"
             >
               <div className="px-4 py-3 space-y-1">
-                {[
-                  { to: '/dashboard', label: user?.role === 'verifier_protector' ? 'Verifier Dashboard' : user?.role === 'community_validator' ? 'Community Dashboard' : 'Dashboard' },
-                  { to: '/map', label: 'Interactive Map' },
-                  ...(user?.role === 'community_user' ? [{ to: '/upload', label: 'Submit Report' }] : []),
-                  ...(user?.role === 'verifier_protector' ? [
-                    { to: '/verify', label: 'Verification Center' },
-                    { to: '/analytics', label: 'Verifier Analytics' },
-                  ] : []),
-                  ...(user?.role === 'community_validator' ? [{ to: '/community-dashboard', label: 'Validation Center' }] : []),
-                  { to: '/community', label: 'Community' },
-                  { to: '/leaderboard', label: 'Leaderboard' },
-                ].map(link => (
+                {navLinks.map(link => (
                   <Link
                     key={link.to}
                     to={link.to}
