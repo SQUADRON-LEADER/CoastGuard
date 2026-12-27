@@ -5,6 +5,7 @@ import { ReportsProvider } from './context/ReportsContext';
 import { Toaster } from 'react-hot-toast';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
+import NotFound from './components/layout/NotFound';
 import LandingPage from './components/home/LandingPage';
 import AuthPage from './components/auth/AuthPage';
 const UserDashboard = lazy(() => import('./components/dashboard/UserDashboard'));
@@ -223,7 +224,7 @@ const AppRoutes: React.FC = () => {
             </ProtectedRoute>
           } 
         />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
 
       </Routes>
       </Suspense>
