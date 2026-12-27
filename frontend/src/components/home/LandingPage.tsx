@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ArrowRight, Quote, Phone, PhoneCall, X, MapPin, Shield, BarChart3, Waves, Users, Clock, AlertTriangle, Zap, Globe, Activity } from 'lucide-react';
+import { ArrowUpRight, Phone, PhoneCall, X, MapPin, Shield, BarChart3, AlertTriangle } from 'lucide-react';
 import { API_BASE_URL } from '../../services/api';
 
 /* ─── Blue Palette (mirrors the Substance Lab green → CoastGuard ocean blue) ─ */
@@ -590,57 +590,22 @@ const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ════════════════════════════════════════════════════
-            STATS STRIP
-        ════════════════════════════════════════════════════ */}
+        {/* How a report moves through the platform */}
         <section style={{ background: '#F5F7FA', padding: '80px 0' }}>
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 40px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 40 }}>
+            <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.25rem)', letterSpacing: '-0.02em', color: '#0A2540', margin: '0 0 32px' }}>What happens to your report</h2>
+            <ol style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 32, listStyle: 'none', padding: 0, margin: 0 }}>
               {[
-                { icon: <AlertTriangle size={24} color="#3B9EFF" />, stat: '12,000+', label: 'Hazard reports processed' },
-                { icon: <Users size={24} color="#3B9EFF" />, stat: '4,800+', label: 'Active community members' },
-                { icon: <Zap size={24} color="#3B9EFF" />, stat: '<3 min', label: 'Average alert response time' },
-                { icon: <Globe size={24} color="#3B9EFF" />, stat: '18', label: 'Coastal districts covered' },
-                { icon: <Activity size={24} color="#3B9EFF" />, stat: '99.7%', label: 'Platform uptime' },
-              ].map((item, i) => (
-                <div key={item.label} className="cg-reveal" style={{ transitionDelay: `${i * 80}ms` }}>
-                  <div style={{ marginBottom: 16 }}>{item.icon}</div>
-                  <p style={{ fontSize: 'clamp(1.8rem, 3vw, 2.5rem)', fontWeight: 700, letterSpacing: '-0.04em', color: '#0A2540', margin: '0 0 6px' }}>{item.stat}</p>
-                  <p style={{ fontSize: '0.875rem', color: 'rgba(6,24,41,0.5)', margin: 0 }}>{item.label}</p>
-                </div>
+                ['1. You report it', 'Add a photo or video, the hazard type, how severe it is and where you are.'],
+                ['2. Someone checks it', 'A validator or verifier reviews the report and marks it verified or rejected.'],
+                ['3. Others see it', 'The community feed and analytics show the report with its review status.'],
+              ].map(([title, text]) => (
+                <li key={title} style={{ borderTop: '2px solid #0A2540', paddingTop: 16 }}>
+                  <h3 style={{ fontSize: '1.05rem', color: '#061829', margin: '0 0 8px' }}>{title}</h3>
+                  <p style={{ color: '#42526B', lineHeight: 1.6, margin: 0 }}>{text}</p>
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ════════════════════════════════════════════════════
-            TESTIMONIAL / PROOF
-        ════════════════════════════════════════════════════ */}
-        <section style={{ background: '#F5F7FA', paddingTop: 0, paddingBottom: '9vw' }}>
-          <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 40px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 48, alignItems: 'center' }}>
-              {/* Photo */}
-              <div className="cg-reveal" style={{ order: 2 }}>
-                <div style={{ borderRadius: 20, overflow: 'hidden', aspectRatio: '4/5', boxShadow: '0 24px 80px rgba(10,37,64,0.15)' }}>
-                  <img src="https://images.unsplash.com/photo-1494790108755-2616b612b5bc?q=80&w=800&auto=format&fit=crop"
-                    alt="Priya Nair, district coordinator"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', filter: 'grayscale(1)', transition: 'filter 0.7s' }}
-                    onMouseEnter={e => { (e.target as HTMLImageElement).style.filter = 'grayscale(0)'; }}
-                    onMouseLeave={e => { (e.target as HTMLImageElement).style.filter = 'grayscale(1)'; }} />
-                </div>
-              </div>
-              {/* Quote */}
-              <div className="cg-reveal" style={{ order: 1 }}>
-                <Quote size={32} color="#0A2540" style={{ marginBottom: 32 }} />
-                <blockquote style={{ fontSize: 'clamp(1.2rem, 2.5vw, 2rem)', lineHeight: 1.25, fontWeight: 300, letterSpacing: '-0.03em', color: '#061829', margin: '0 0 32px' }}>
-                  "Our old process took 40 minutes to verify and escalate a coastal event. CoastGuard brought that to under 3 minutes. Responders now arrive before the situation worsens."
-                </blockquote>
-                <div>
-                  <p style={{ fontWeight: 500, fontSize: '1rem', margin: '0 0 4px' }}>Priya Nair</p>
-                  <p style={{ fontSize: '0.875rem', color: 'rgba(6,24,41,0.4)', margin: 0 }}>District Disaster Coordinator, Kerala NDRF</p>
-                </div>
-              </div>
-            </div>
+            </ol>
           </div>
         </section>
 

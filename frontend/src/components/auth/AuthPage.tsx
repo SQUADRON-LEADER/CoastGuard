@@ -29,12 +29,11 @@ const ORB_CONFIGS = [
   { w: 80,  h: 80,  top: '22%', left: '55%', opacity: 0.18 },
 ];
 
-/* ── Stats shown on left panel ───────────────────────────────────── */
-const LEFT_STATS = [
-  { icon: Activity, value: '12,000+', label: 'Hazard reports processed' },
-  { icon: Zap,      value: '<3 min',  label: 'Average alert response' },
-  { icon: Users,    value: '4,800+',  label: 'Active community members' },
-  { icon: MapPin,   value: '18',      label: 'Coastal districts covered' },
+const LEFT_POINTS = [
+  { icon: Activity, title: 'Report', text: 'Send a photo or video with your location' },
+  { icon: CheckCircle, title: 'Check', text: 'Validators and verifiers review reports' },
+  { icon: MapPin, title: 'Locate', text: 'See hazards and relief camps' },
+  { icon: Phone, title: 'In danger now?', text: 'Call 112, or the Coast Guard on 1554' },
 ];
 
 const ROLE_OPTIONS = [
@@ -303,44 +302,16 @@ const AuthPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Stats grid */}
-        <div style={{ position: 'relative', zIndex: 10 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '32px' }}>
-            {LEFT_STATS.map((stat, i) => (
-              <div key={i} style={{
-                padding: '16px', borderRadius: '14px',
-                background: 'rgba(255,255,255,0.07)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                backdropFilter: 'blur(8px)',
-              }}>
-                <stat.icon size={16} color="rgba(255,255,255,0.5)" style={{ marginBottom: '8px' }} />
-                <p style={{ color: 'white', fontWeight: 700, fontSize: '1.1rem', margin: '0 0 2px', letterSpacing: '-0.02em' }}>{stat.value}</p>
-                <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.7rem', margin: 0 }}>{stat.label}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Testimonial */}
-          <div style={{
-            padding: '16px 20px', borderRadius: '14px',
-            background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.08)',
-            backdropFilter: 'blur(8px)',
-          }}>
-            <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.8rem', fontStyle: 'italic', margin: '0 0 10px', lineHeight: 1.6 }}>
-              "CoastGuard brought our coastal alert time from 40 minutes to under 3 minutes."
-            </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'linear-gradient(135deg, #3B9EFF, #0891B2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <User size={14} color="white" />
-              </div>
-              <div>
-                <p style={{ color: 'white', fontSize: '0.75rem', fontWeight: 600, margin: 0 }}>Priya Nair</p>
-                <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.65rem', margin: 0 }}>District Coordinator, Kerala NDRF</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* What you can do */}
+        <ul style={{ position: 'relative', zIndex: 10, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', listStyle: 'none', padding: 0, margin: 0 }}>
+          {LEFT_POINTS.map((point) => (
+            <li key={point.title} style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.1)' }}>
+              <point.icon size={16} color="rgba(255,255,255,0.7)" style={{ marginBottom: '8px' }} />
+              <p style={{ color: 'white', fontWeight: 700, fontSize: '0.9rem', margin: '0 0 4px' }}>{point.title}</p>
+              <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '0.75rem', margin: 0, lineHeight: 1.5 }}>{point.text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* ── RIGHT PANEL ────────────────────────────────────────── */}
