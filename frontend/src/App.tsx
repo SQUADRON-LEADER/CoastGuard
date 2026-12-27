@@ -5,6 +5,7 @@ import { ReportsProvider } from './context/ReportsContext';
 import { Toaster } from 'react-hot-toast';
 import PageMeta from './components/layout/PageMeta';
 import Header from './components/layout/Header';
+import OfflineBanner from './components/layout/OfflineBanner';
 import Footer from './components/layout/Footer';
 import NotFound from './components/layout/NotFound';
 import LandingPage from './components/home/LandingPage';
@@ -60,6 +61,7 @@ const AppRoutes: React.FC = () => {
       </a>
       <PageMeta />
       <Header />
+      <OfflineBanner />
       
       {/* Floating Action Buttons */}
       {isAuthenticated && (
