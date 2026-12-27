@@ -1,13 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, AuthState, UserRole } from '../types';
 import { api } from '../lib/mongodb';
+import { TOKEN_KEY } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<boolean>;
   register: (userData: RegisterData) => Promise<boolean>;
   logout: () => void;
-  updateUserRole: (role: UserRole) => void;
   updateUserLocation: (location: { lat: number; lng: number; address: string }) => void;
 }
 
@@ -34,7 +34,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   useEffect(() => {
     const checkAuth = () => {
       const storedUser = localStorage.getItem('coastguard_user');
-      if (storedUser) {
+      // Sessions saved before tokens existed cannot call the API, so sign them out
+      if (storedUser && localStorage.getItem(TOKEN_KEY)) {
         try {
           const userData = JSON.parse(storedUser);
           setAuthState({
@@ -72,6 +73,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       const response = await api.post('/auth/login', { email, password });
       const userData = response.data.user;
+      localStorage.setItem(TOKEN_KEY, response.data.token);
 
       const user: User = {
         ...userData,
@@ -112,6 +114,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const response = await api.post('/auth/register', userData);
       console.log('AuthContext.register: Registration response:', response);
       const newUserData = response.data.user;
+      localStorage.setItem(TOKEN_KEY, response.data.token);
 
       const user: User = {
         ...newUserData,
@@ -148,27 +151,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const logout = () => {
     localStorage.removeItem('coastguard_user');
+    localStorage.removeItem(TOKEN_KEY);
     setAuthState({
       user: null,
       isAuthenticated: false,
       isLoading: false,
     });
-  };
-
-  const updateUserRole = async (role: UserRole) => {
-    if (authState.user) {
-      try {
-        await api.patch(`/users/${authState.user.id}/role`, { role });
-        const updatedUser = { ...authState.user, role };
-        
-        // Update localStorage
-        localStorage.setItem('coastguard_user', JSON.stringify(updatedUser));
-        
-        setAuthState(prev => ({ ...prev, user: updatedUser }));
-      } catch (error) {
-        console.error('Failed to update user role:', error);
-      }
-    }
   };
 
   const updateUserLocation = async (location: { lat: number; lng: number; address: string }) => {
@@ -193,7 +181,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       login, 
       register, 
       logout, 
-      updateUserRole, 
       updateUserLocation 
     }}>
       {children}

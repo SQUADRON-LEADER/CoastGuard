@@ -25,7 +25,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useReports } from '../../context/ReportsContext';
 import { useAccuracy } from '../../hooks/useAccuracy';
 import { AccuracyIndicator } from '../common/AccuracyIndicator';
-import { API_BASE_URL } from '../../services/api';
+import { API_BASE_URL, authHeader } from '../../services/api';
 import toast from 'react-hot-toast';
 import { ImageUploadSection } from './ImageUploadSection';
 
@@ -183,6 +183,7 @@ const AdvancedUploadForm: React.FC = () => {
         formData.append('file', files[0]);
         const uploadRes = await fetch(`${API_BASE_URL}/api/upload`, {
           method: 'POST',
+          headers: authHeader(),
           body: formData,
         });
         if (uploadRes.ok) {
