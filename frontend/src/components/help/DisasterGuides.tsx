@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, ShieldAlert, Waves, Wind, Droplets, Compass, CheckCircle2, ChevronRight, Mountain } from 'lucide-react';
+import { BookOpen, ShieldAlert, CheckCircle2, ChevronRight } from 'lucide-react';
 
 interface SurvivalGuide {
   id: string;

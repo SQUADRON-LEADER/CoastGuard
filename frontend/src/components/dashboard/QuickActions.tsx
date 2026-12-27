@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   UploadCloud, 
   CheckCircle, 
-  MessageCircle, 
   AlertTriangle, 
   Bot, 
   MessageSquare,

@@ -15,7 +15,7 @@ import {
   Zap,
   Thermometer
 } from 'lucide-react';
-import { HazardType, SeverityLevel, UploadType } from '../../types';
+import { HazardType, SeverityLevel, Upload, UploadType } from '../../types';
 import { 
   getCurrentLocation, 
   isOnline,
@@ -32,14 +32,14 @@ import { ImageUploadSection } from './ImageUploadSection';
 interface FileWithMetadata extends File {
   id: string;
   preview: string;
-  metadata?: Record<string, unknown>;
-  aiAnalysis?: Record<string, unknown>;
+  metadata?: Record<string, any>;
+  aiAnalysis?: Record<string, any>;
 }
 
 const AdvancedUploadForm: React.FC = () => {
   const { user } = useAuth();
   const { addReport, getReportsByUser } = useReports();
-  const { accuracy, isCalculating, calculateAndSetAccuracy } = useAccuracy('upload');
+  const { accuracy, calculateAndSetAccuracy } = useAccuracy('upload');
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     type: 'photo' as UploadType,
@@ -57,8 +57,8 @@ const AdvancedUploadForm: React.FC = () => {
   const [showAccuracy, setShowAccuracy] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
-  const [aiAnalysis, setAiAnalysis] = useState<Record<string, unknown> | null>(null);
-  const [metadata, setMetadata] = useState<Record<string, unknown> | null>(null);
+  const [aiAnalysis, setAiAnalysis] = useState<Record<string, any> | null>(null);
+  const [metadata, setMetadata] = useState<Record<string, any> | null>(null);
   const [isOfflineMode, setIsOfflineMode] = useState(!isOnline());
 
   useEffect(() => {
@@ -99,19 +99,11 @@ const AdvancedUploadForm: React.FC = () => {
     { value: 'critical', label: 'Critical Alert', color: 'bg-red-200 text-red-800', desc: 'Extreme danger, emergency response' },
   ];
 
-  const handleHazardSuggestion = (suggestion: string) => {
-    // Parse the suggestion and update form data accordingly
-    // For now, we'll just set it as hazardType
-    if (suggestion) {
-      setFormData(prev => ({ ...prev, hazardType: suggestion as HazardType }));
-    }
-  };
-
-  const handleMetadataExtracted = (_fileId: string, metadata: Record<string, unknown>) => {
+  const handleMetadataExtracted = (_fileId: string, metadata: Record<string, any>) => {
     setMetadata(metadata);
   };
 
-  const handleAIAnalysis = (_fileId: string, analysis: Record<string, unknown>) => {
+  const handleAIAnalysis = (_fileId: string, analysis: Record<string, any>) => {
     setAiAnalysis(analysis);
   };
 
@@ -232,8 +224,8 @@ const AdvancedUploadForm: React.FC = () => {
           isLocal: true,
           isOfflineUpload: true,
           actionLog: [],
-          aiAnalysis,
-          metadata,
+          aiAnalysis: (aiAnalysis ?? undefined) as Upload['aiAnalysis'],
+          metadata: (metadata ?? {}) as Upload['metadata'],
         };
         
         addToOfflineQueue(offlineUpload);
@@ -268,8 +260,8 @@ const AdvancedUploadForm: React.FC = () => {
           isLocal: false,
           isOfflineUpload: false,
           actionLog: [],
-          aiAnalysis,
-          metadata,
+          aiAnalysis: (aiAnalysis ?? undefined) as Upload['aiAnalysis'],
+          metadata: (metadata ?? {}) as Upload['metadata'],
         };
         
         // Add the new report to the global state
@@ -489,7 +481,6 @@ const AdvancedUploadForm: React.FC = () => {
               onFilesChange={setFiles}
               onMetadataExtracted={handleMetadataExtracted}
               onAIAnalysis={handleAIAnalysis}
-              onHazardSuggestion={handleHazardSuggestion}
             />
             {files.length === 0 && (
               <p className="text-sm text-red-500 flex items-center space-x-1 -mt-2">

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { BarChart3, TrendingUp, AlertTriangle, ShieldCheck, Filter, Calendar } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, CartesianGrid } from 'recharts';
+import React from 'react';
+import { BarChart3, TrendingUp, Calendar } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 interface TrendData {
   month: string;
@@ -29,7 +29,6 @@ const REGIONAL_RISK = [
 ];
 
 export const HazardHeatmapAnalytics: React.FC = () => {
-  const [selectedTimeframe, setSelectedTimeframe] = useState<string>('2026 YTD');
 
   return (
     <div className="w-full bg-slate-900 text-white rounded-2xl p-6 shadow-2xl border border-purple-500/30 my-6">

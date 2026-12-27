@@ -1,6 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { Language, HazardType, SeverityLevel } from '../types';
+import { Language, HazardType, SeverityLevel, VerificationStatus, User, Upload } from '../types';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -210,7 +210,7 @@ export function extractMetadata(file: File): Promise<any> {
   });
 }
 
-export function analyzeImageWithAI(imageUrl: string): Promise<{
+export function analyzeImageWithAI(): Promise<{
   confidence: number;
   detectedHazards: HazardType[];
   urgencyScore: number;
@@ -292,7 +292,6 @@ export function clearOfflineQueue(): void {
 
 export function processOfflineUploads(): Promise<void> {
   return new Promise((resolve) => {
-    const queue = getOfflineQueue();
     // Mock processing - in real app, sync with server
     setTimeout(() => {
       clearOfflineQueue();

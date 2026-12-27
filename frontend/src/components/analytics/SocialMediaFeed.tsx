@@ -11,10 +11,7 @@ import {
   MapPin,
   Clock,
   AlertTriangle,
-  Filter,
-  Globe,
-  Zap
-} from 'lucide-react';
+  Globe} from 'lucide-react';
 import { SocialMediaPost, Language } from '../../types';
 import { formatTimeAgo } from '../../lib/utils';
 

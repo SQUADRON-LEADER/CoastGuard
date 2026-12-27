@@ -4,11 +4,8 @@ import {
   Bell, 
   CheckCircle, 
   AlertTriangle, 
-  Clock, 
   X,
   Eye,
-  MessageCircle,
-  Upload,
   Shield
 } from 'lucide-react';
 import { Notification } from '../../types';

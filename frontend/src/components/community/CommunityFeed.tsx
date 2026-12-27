@@ -10,11 +10,8 @@ import {
   AlertTriangle,
   Eye,
   Send,
-  Heart,
   Share2,
-  Flag,
-  MoreHorizontal
-} from 'lucide-react';
+  Flag} from 'lucide-react';
 import { Upload, Comment } from '../../types';
 import { formatTimeAgo, getHazardIcon } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';

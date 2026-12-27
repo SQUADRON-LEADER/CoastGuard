@@ -2,20 +2,11 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { 
-  Anchor, 
   User, 
   LogOut, 
   Search, 
   Menu, 
-  X, 
-  Settings, 
-  HelpCircle,
-  Shield,
-  MessageSquare,
-  Activity,
-  Zap,
-  Star
-} from 'lucide-react';
+  X} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import LanguageSwitcher from './LanguageSwitcher2';

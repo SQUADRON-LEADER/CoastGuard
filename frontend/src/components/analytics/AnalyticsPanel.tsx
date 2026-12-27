@@ -12,9 +12,6 @@ import {
   Calendar,
   Brain,
   TrendingUp,
-  AlertTriangle,
-  Zap,
-  Activity,
   Globe,
 } from 'lucide-react';
 import { 
@@ -441,7 +438,10 @@ const AnalyticsPanel: React.FC = () => {
                     cy="50%"
                     outerRadius={100}
                     dataKey="count"
-                    label={({ type, percentage }) => `${type}: ${percentage}%`}
+                    label={(props) => {
+                      const { type, percentage } = props as unknown as { type: string; percentage: number };
+                      return `${type}: ${percentage}%`;
+                    }}
                   >
                     {(analytics?.hazardDistribution ?? []).map((_, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />

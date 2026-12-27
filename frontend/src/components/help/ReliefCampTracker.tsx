@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Home, Users, Utensils, HeartPulse, Navigation, Search, CheckCircle, AlertTriangle, Droplets } from 'lucide-react';
+import { Home, Users, Utensils, HeartPulse, Navigation, Search, Droplets } from 'lucide-react';
 
 interface ReliefCamp {
   id: string;

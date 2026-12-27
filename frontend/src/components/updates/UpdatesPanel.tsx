@@ -4,8 +4,6 @@ import {
   Bell, 
   Star, 
   Wrench, 
-  Bug, 
-  CheckCircle,
   Clock,
   Sparkles
 } from 'lucide-react';

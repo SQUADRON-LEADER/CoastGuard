@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { UploadCloud, MapPin, Bell, BadgeCheck, Map, BarChart3, Trophy, Activity, Waves, ArrowUpRight, TrendingUp, Clock, Star } from 'lucide-react';
+import { UploadCloud, MapPin, Bell, BadgeCheck, Map, BarChart3, Trophy, Activity, Waves, ArrowUpRight, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { useReports } from '../../context/ReportsContext';
@@ -276,7 +276,7 @@ const UserDashboard: React.FC = () => {
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {reports.slice(0, 6).map((report, i) => {
+            {reports.slice(0, 6).map((report) => {
               const status = statusColors[report.verificationStatus] || statusColors.pending;
               return (
                 <div key={report.id} style={{
