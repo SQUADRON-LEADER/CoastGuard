@@ -51,18 +51,15 @@ export class ApiService {
 
   // Reports
   static async getReports(filters: { status?: string; userId?: string } = {}) {
-    console.log('ApiService.getReports called with filters:', filters);
     const params = new URLSearchParams();
     if (filters.status) params.append('status', filters.status);
     if (filters.userId) params.append('userId', filters.userId);
     
     const query = params.toString();
     const url = `/api/reports${query ? `?${query}` : ''}`;
-    console.log('ApiService: Making request to:', url);
     
     try {
       const result = await this.request(url);
-      console.log('ApiService.getReports result:', result);
       return result;
     } catch (error) {
       console.error('ApiService.getReports error:', error);
