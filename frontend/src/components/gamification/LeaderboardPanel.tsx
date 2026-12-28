@@ -1,3 +1,4 @@
+import Avatar from '../common/Avatar';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -147,11 +148,7 @@ const LeaderboardPanel: React.FC = () => {
 
               {/* User Info */}
               <div className="flex items-center space-x-3 flex-1">
-                <img
-                  src={entry.userAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=100'}
-                  alt={entry.userName}
-                  className="w-12 h-12 rounded-full object-cover"
-                />
+                <Avatar src={entry.userAvatar} name={entry.userName} className="w-12 h-12" />
                 <div>
                   <h4 className="font-bold text-ocean-800">{entry.userName}</h4>
                   <div className="flex items-center space-x-2">

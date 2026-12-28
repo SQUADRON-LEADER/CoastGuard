@@ -7,6 +7,8 @@ export const authHeader = (): Record<string, string> => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
+export const SESSION_EXPIRED = 'coastguard:session-expired';
+
 export class ApiService {
   static async request(endpoint: string, options: RequestInit = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
@@ -23,6 +25,8 @@ export class ApiService {
       const response = await fetch(url, config);
       // A sleeping or crashed server answers with HTML, not JSON
       const data = await response.json().catch(() => null);
+
+      if (response.status === 401 && localStorage.getItem(TOKEN_KEY)) window.dispatchEvent(new Event(SESSION_EXPIRED));
 
       if (!response.ok || data === null) {
         throw new Error(data?.error || `The server could not be reached (HTTP ${response.status}). Try again in a minute.`);
