@@ -18,7 +18,6 @@ import {
   ArrowRight,
   Activity,
   MapPin,
-  Zap,
 } from 'lucide-react';
 import { UserRole, Language } from '../../types';
 
@@ -455,31 +454,6 @@ const AuthPage: React.FC = () => {
             </div>
           </form>
 
-          {/* Demo accounts */}
-          <div style={{
-            marginTop: '24px', padding: '16px',
-            background: 'rgba(59,158,255,0.04)',
-            border: '1px solid rgba(59,158,255,0.12)',
-            borderRadius: '14px',
-          }}>
-            <p style={{ fontSize: '0.75rem', fontWeight: 600, color: '#0A2540', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Zap size={14} color="#3B9EFF" /> Demo Accounts
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              {[
-                { label: 'Community User', email: 'priya.sharma@email.com', color: '#3B9EFF' },
-                { label: 'Verifier', email: 'raj.patel@coastguard.in', color: '#FF5A5F' },
-              ].map(demo => (
-                <div key={demo.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '0.7rem', color: '#8D9AB0' }}>{demo.label}:</span>
-                  <span style={{ fontSize: '0.7rem', fontFamily: 'monospace', color: demo.color, fontWeight: 500 }}>{demo.email}</span>
-                </div>
-              ))}
-              <p style={{ fontSize: '0.65rem', color: '#A8B2C3', marginTop: '4px', margin: '4px 0 0' }}>
-                Any password works for demo accounts
-              </p>
-            </div>
-          </div>
         </div>
       </div>
 
