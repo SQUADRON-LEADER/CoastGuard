@@ -176,15 +176,9 @@ const AuthPage: React.FC = () => {
     }
 
     try {
-      let success = false;
-      if (isRegister) {
-        success = await register(formData);
-      } else {
-        success = await login(formData.email, formData.password);
-      }
-      if (!success) setErrors({ general: 'Authentication failed. Please try again.' });
-    } catch {
-      setErrors({ general: 'Something went wrong. Please try again.' });
+      await (isRegister ? register(formData) : login(formData.email.trim(), formData.password));
+    } catch (error) {
+      setErrors({ general: (error as Error).message });
     } finally {
       setIsLoading(false);
     }
@@ -269,7 +263,7 @@ const AuthPage: React.FC = () => {
 
           {/* General error */}
           {errors.general && (
-            <div style={{
+            <div role="alert" style={{
               marginBottom: '20px', padding: '12px 16px',
               background: 'rgba(255,90,95,0.06)', border: '1px solid rgba(255,90,95,0.2)',
               borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '8px',
