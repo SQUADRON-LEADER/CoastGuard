@@ -1,3 +1,6 @@
+import { canReview } from '../../lib/roles';
+import Avatar from '../common/Avatar';
+import ReportMedia from '../common/ReportMedia';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -20,7 +23,7 @@ import toast from 'react-hot-toast';
 
 const CommunityFeed: React.FC = () => {
   const { user } = useAuth();
-  const { reports } = useReports();
+  const { reports, updateReport } = useReports();
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [filter, setFilter] = useState<'all' | 'local' | 'verified'>('all');
   const [sortBy, setSortBy] = useState<'recent' | 'popular'>('recent');
@@ -78,18 +81,7 @@ const CommunityFeed: React.FC = () => {
     
     setUserVotes(prev => ({ ...prev, [uploadId]: voteType }));
     
-    // Enhanced feedback with points
-    if (voteType === 'up') {
-      toast.success('👍 Upvote recorded! +5 community points', {
-        icon: '⬆️',
-        duration: 3000,
-      });
-    } else {
-      toast.success('👎 Downvote recorded - helping improve report quality', {
-        icon: '⬇️',
-        duration: 3000,
-      });
-    }
+    toast('Votes are not saved yet, so this one is only on your screen.', { id: 'local-only' });
   };
 
   const handleComment = (uploadId: string) => {
@@ -118,10 +110,7 @@ const CommunityFeed: React.FC = () => {
     }));
 
     setNewComments(prev => ({ ...prev, [uploadId]: '' }));
-    toast.success('💬 Comment added! +2 community points', {
-      icon: '💬',
-      duration: 3000,
-    });
+    toast('Comments are not saved yet, so this one is only on your screen.', { id: 'local-only' });
   };
 
   const toggleComments = (uploadId: string) => {
@@ -141,37 +130,14 @@ const CommunityFeed: React.FC = () => {
     }
   };
 
-  const handleFlag = (uploadId: string) => {
-    // Add confirmation dialog for flagging
-    if (!confirm('Are you sure you want to flag this report for review? This will notify protectors.')) {
-      return;
+  const handleFlag = async (uploadId: string) => {
+    if (!confirm('Flag this report for another reviewer to check?')) return;
+    try {
+      await updateReport(uploadId, { verificationStatus: 'flagged', flagReason: `Flagged by ${user?.name}` });
+      toast.success('Report flagged');
+    } catch (error) {
+      toast.error(`Not flagged. ${(error as Error).message}`);
     }
-    
-    setUploads(prev => prev.map(upload => {
-      if (upload.id === uploadId) {
-        return {
-          ...upload,
-          verificationStatus: 'flagged' as const,
-          flagReason: `Flagged by community member: ${user?.name || 'Anonymous'}`,
-          actionLog: [
-            ...(upload.actionLog || []),
-            {
-              id: Date.now().toString(),
-              action: 'Report Flagged',
-              performedBy: user?.name || 'Community Member',
-              timestamp: new Date(),
-              details: 'Flagged by community for protector review',
-              previousStatus: upload.verificationStatus,
-              newStatus: 'flagged',
-            }
-          ]
-        };
-      }
-      return upload;
-    }));
-    toast.success('🚩 Report flagged for protector review - Thank you for helping maintain quality!', {
-      duration: 4000,
-    });
   };
 
   const getVerificationBadge = (status: string) => {
@@ -272,11 +238,7 @@ const CommunityFeed: React.FC = () => {
               <div className="p-6 pb-4">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center space-x-3">
-                    <img
-                      src={upload.userAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=100'}
-                      alt={upload.userName}
-                      className="w-12 h-12 rounded-full object-cover border-2 border-gray-200"
-                    />
+                    <Avatar src={upload.userAvatar} name={upload.userName} className="w-12 h-12" />
                     <div>
                       <div className="flex items-center space-x-2">
                         <h3 className="font-bold text-ocean-800">{upload.userName}</h3>
@@ -301,6 +263,7 @@ const CommunityFeed: React.FC = () => {
                   </div>
                   <div className="flex items-center space-x-2">
                     {getVerificationBadge(upload.verificationStatus)}
+                    {canReview(user) && upload.userId !== user?.id && (
                     <button
                       onClick={() => handleFlag(upload.id)}
                       className="p-1 text-gray-400 hover:text-red-500 transition-colors"
@@ -308,6 +271,7 @@ const CommunityFeed: React.FC = () => {
                     >
                       <Flag className="h-4 w-4" />
                     </button>
+                    )}
                   </div>
                 </div>
 
@@ -337,11 +301,7 @@ const CommunityFeed: React.FC = () => {
               {/* Image */}
               {upload.fileUrl && (
                 <div className="px-6 pb-4">
-                  <img
-                    src={upload.fileUrl}
-                    alt={upload.title}
-                    className="w-full h-64 object-cover rounded-xl"
-                  />
+                  <ReportMedia src={upload.fileUrl} type={upload.type} alt={upload.title} className="w-full h-64 object-cover rounded-xl" />
                 </div>
               )}
 
@@ -405,11 +365,7 @@ const CommunityFeed: React.FC = () => {
                   <div className="mt-4 pt-4 border-t border-gray-100 space-y-3">
                     {(upload.comments || []).map((comment, _ci) => (
                       <div key={(comment as any)._id || comment.id || _ci} className="flex items-start space-x-3">
-                        <img
-                          src={comment.userAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                          alt={comment.userName}
-                          className="w-8 h-8 rounded-full object-cover"
-                        />
+                        <Avatar src={comment.userAvatar} name={comment.userName} className="w-8 h-8" />
                         <div className="flex-1">
                           <div className="flex items-center space-x-2 mb-1">
                             <span className="font-medium text-ocean-800">{comment.userName}</span>
@@ -427,11 +383,7 @@ const CommunityFeed: React.FC = () => {
                     
                     {/* Add Comment */}
                     <div className="flex items-center space-x-3 mt-4">
-                      <img
-                        src={user?.avatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                        alt={user?.name || 'You'}
-                        className="w-8 h-8 rounded-full object-cover"
-                      />
+                      <Avatar src={user?.avatar} name={user?.name} className="w-8 h-8" />
                       <div className="flex-1 flex space-x-2">
                         <input
                           type="text"
