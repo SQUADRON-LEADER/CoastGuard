@@ -493,12 +493,8 @@ app.get('/api/reports', requireDb, async (req, res) => {
     }
     
     const reports = await Report.find(query)
-      .populate('userId', 'name email avatar')
+      .populate('userId', 'name avatar')
       .sort({ createdAt: -1 });
-    
-    console.log('API /reports: Query:', query);
-    console.log('API /reports: Found reports:', reports.length);
-    console.log('API /reports: Sample report:', reports[0]);
     
     res.json(reports);
   } catch (error) {
@@ -681,16 +677,6 @@ app.get('/api/analytics', requireDb, async (req, res) => {
     };
 
     res.json(analyticsData);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// Debug endpoint to see all users
-app.get('/api/debug/users', requireDb, async (req, res) => {
-  try {
-    const users = await User.find({}, { password: 0 }); // Exclude passwords
-    res.json({ users, count: users.length });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
