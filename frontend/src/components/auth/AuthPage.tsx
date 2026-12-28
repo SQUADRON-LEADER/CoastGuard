@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import BackgroundVideo from '../common/BackgroundVideo';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -244,23 +245,7 @@ const AuthPage: React.FC = () => {
   return (
     <div style={{ ...S.page, flexDirection: 'row' }}>
       {/* Background Video */}
-      <video
-        src="/bg.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-        style={{
-          position: 'fixed',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          opacity: 0.12,
-          zIndex: 0,
-          pointerEvents: 'none',
-        }}
-      />
+      <BackgroundVideo opacity={0.12} />
       {/* ── LEFT PANEL ─────────────────────────────────────────── */}
       <div style={S.left} className="hidden lg:flex">
         {/* Background layers */}
