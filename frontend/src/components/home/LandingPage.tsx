@@ -629,9 +629,6 @@ const LandingPage: React.FC = () => {
               <p style={{ fontSize: '1.1rem', color: 'rgba(6,24,41,0.6)', maxWidth: 360, marginBottom: 40, lineHeight: 1.7 }}>
                 Bring a coastal hazard to report, a community to protect, or data to analyze. We'll tell you honestly what CoastGuard can do.
               </p>
-              <a href="mailto:hello@coastguard.in" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '1rem', color: '#061829', borderBottom: '1px solid rgba(6,24,41,0.2)', paddingBottom: 4, textDecoration: 'none', transition: 'border-color 0.3s' }}>
-                hello@coastguard.in <ArrowUpRight size={16} color="#0A2540" />
-              </a>
 
               <div style={{ marginTop: 48, display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <Link to="/auth?mode=register&role=user" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 20px', background: '#E8F2FF', borderRadius: 14, textDecoration: 'none', color: '#061829', transition: 'background 0.3s' }}>
