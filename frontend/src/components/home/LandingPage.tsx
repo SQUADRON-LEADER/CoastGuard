@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import BackgroundVideo from '../common/BackgroundVideo';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Phone, PhoneCall, X, MapPin, Shield, BarChart3, AlertTriangle } from 'lucide-react';
 import { API_BASE_URL } from '../../services/api';
@@ -382,11 +383,7 @@ const LandingPage: React.FC = () => {
         <header id="top" style={{ position: 'relative', minHeight: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           {/* Background video */}
           <div style={{ position: 'absolute', inset: 0 }}>
-            <video
-              src="/bg.mp4"
-              autoPlay loop muted playsInline
-              style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.1)', opacity: 0.9 }}
-            />
+            <BackgroundVideo opacity={0.9} />
           </div>
 
           {/* Floating translucent orbs */}
