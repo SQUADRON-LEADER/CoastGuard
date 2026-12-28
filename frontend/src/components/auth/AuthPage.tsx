@@ -1,3 +1,4 @@
+import AuthField from './AuthField';
 import React, { useState } from 'react';
 import BackgroundVideo from '../common/BackgroundVideo';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
@@ -17,7 +18,6 @@ import {
   Activity,
   MapPin,
   Zap,
-  type LucideIcon,
 } from 'lucide-react';
 import { UserRole, Language } from '../../types';
 
@@ -195,52 +195,6 @@ const AuthPage: React.FC = () => {
       setIsLoading(false);
     }
   };
-
-  /* ── Input field helper ─────────────────────────────────────── */
-  const InputField = ({
-    id, label, type = 'text', value, onChange, placeholder, icon: Icon, error, rightEl,
-  }: {
-    id: string; label: string; type?: string; value: string;
-    onChange: (v: string) => void; placeholder: string; icon: LucideIcon;
-    error?: string; rightEl?: React.ReactNode;
-  }) => (
-    <div>
-      <label htmlFor={id} style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#0A2540', marginBottom: '6px', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-        {label}
-      </label>
-      <div style={{ position: 'relative' }}>
-        <Icon size={15} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: error ? '#FF5A5F' : '#8D9AB0', pointerEvents: 'none' }} />
-        <input
-          id={id}
-          type={type}
-          value={value}
-          onChange={e => onChange(e.target.value)}
-          placeholder={placeholder}
-          style={{
-            width: '100%', boxSizing: 'border-box',
-            padding: '12px 14px 12px 38px',
-            paddingRight: rightEl ? '44px' : '14px',
-            background: error ? 'rgba(255,90,95,0.04)' : '#F8FAFD',
-            border: `1.5px solid ${error ? '#FF5A5F' : 'rgba(10,37,64,0.12)'}`,
-            borderRadius: '12px', fontSize: '0.875rem', color: '#061829', outline: 'none',
-            transition: 'all 0.2s',
-          }}
-          onFocus={e => {
-            e.target.style.borderColor = error ? '#FF5A5F' : '#3B9EFF';
-            e.target.style.background = 'white';
-            e.target.style.boxShadow = `0 0 0 3px ${error ? 'rgba(255,90,95,0.1)' : 'rgba(59,158,255,0.12)'}`;
-          }}
-          onBlur={e => {
-            e.target.style.borderColor = error ? '#FF5A5F' : 'rgba(10,37,64,0.12)';
-            e.target.style.background = error ? 'rgba(255,90,95,0.04)' : '#F8FAFD';
-            e.target.style.boxShadow = 'none';
-          }}
-        />
-        {rightEl && <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)' }}>{rightEl}</div>}
-      </div>
-      {error && <p style={{ color: '#FF5A5F', fontSize: '0.75rem', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}><AlertCircle size={12} />{error}</p>}
-    </div>
-  );
 
   return (
     <div style={{ ...S.page, flexDirection: 'row' }}>
@@ -421,13 +375,13 @@ const AuthPage: React.FC = () => {
                 </div>
 
                 {/* Name */}
-                <InputField id="name" label="Full Name" value={formData.name}
+                <AuthField id="name" label="Full Name" value={formData.name}
                   onChange={v => setFormData({ ...formData, name: v })}
                   placeholder="Enter your full name" icon={User} error={errors.name}
                 />
 
                 {/* Phone */}
-                <InputField id="phone" label="Phone (Optional)" type="tel" value={formData.phone}
+                <AuthField id="phone" label="Phone (Optional)" type="tel" value={formData.phone}
                   onChange={v => setFormData({ ...formData, phone: v })}
                   placeholder="+91 98765 43210" icon={Phone}
                 />
@@ -435,20 +389,21 @@ const AuthPage: React.FC = () => {
             )}
 
             {/* Email */}
-            <InputField id="email" label="Email Address" type="email" value={formData.email}
+            <AuthField id="email" label="Email Address" type="email" value={formData.email}
               onChange={v => setFormData({ ...formData, email: v })}
               placeholder="your@email.com" icon={Mail} error={errors.email}
             />
 
             {/* Password */}
-            <InputField id="password" label="Password" type={showPassword ? 'text' : 'password'}
+            <AuthField id="password" label="Password" type={showPassword ? 'text' : 'password'}
               value={formData.password}
               onChange={v => setFormData({ ...formData, password: v })}
               placeholder={isRegister ? 'Create a strong password' : 'Enter your password'}
               icon={Lock} error={errors.password}
-              rightEl={
+              trailing={
                 <button type="button" onClick={() => setShowPassword(!showPassword)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8D9AB0', padding: 0, display: 'flex' }}>
+                  aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-sand-700">
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               }
@@ -456,7 +411,7 @@ const AuthPage: React.FC = () => {
 
             {/* Confirm password */}
             {isRegister && (
-              <InputField id="confirmPassword" label="Confirm Password" type={showPassword ? 'text' : 'password'}
+              <AuthField id="confirmPassword" label="Confirm Password" type={showPassword ? 'text' : 'password'}
                 value={formData.confirmPassword}
                 onChange={v => setFormData({ ...formData, confirmPassword: v })}
                 placeholder="Repeat your password" icon={Lock} error={errors.confirmPassword}
