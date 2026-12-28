@@ -104,12 +104,8 @@ export const ReportsProvider: React.FC<{ children: React.ReactNode }> = ({ child
       );
     } catch (error) {
       console.error('Failed to update report:', error);
-      // Fallback to local state
-      setReports(prev => 
-        prev.map(report => 
-          report.id === id ? { ...report, ...updates } : report
-        )
-      );
+      // Do not show a change the server rejected; let the caller report the failure
+      throw error;
     }
   };
 

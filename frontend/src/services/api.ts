@@ -21,10 +21,11 @@ export class ApiService {
 
     try {
       const response = await fetch(url, config);
-      const data = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(data.error || 'API request failed');
+      // A sleeping or crashed server answers with HTML, not JSON
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok || data === null) {
+        throw new Error(data?.error || `The server could not be reached (HTTP ${response.status}). Try again in a minute.`);
       }
       
       return data;
