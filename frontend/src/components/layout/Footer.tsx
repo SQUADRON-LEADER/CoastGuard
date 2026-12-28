@@ -3,13 +3,6 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
   Anchor, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Facebook, 
-  Twitter, 
-  Instagram, 
-  Linkedin,
   Shield,
   Users,
   Map,
@@ -98,136 +91,49 @@ const Footer: React.FC = () => {
               </ul>
             </motion.div>
 
-            {/* Resources & Support */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="space-y-6"
-            >
-              <h4 className="text-sm font-semibold text-ocean-300 uppercase tracking-wider">Resources & Support</h4>
+            {/* Safety resources */}
+            <div className="space-y-6">
+              <h4 className="text-sm font-semibold text-ocean-200">Stay safe</h4>
               <ul className="space-y-3">
                 {[
-                  'How to Report',
-                  'Safety Guidelines',
-                  'API Documentation',
-                  'Community Guidelines',
-                  'Emergency Protocols',
-                  'Training Materials',
-                  'FAQ & Help Center',
-                  'Contact Support'
+                  { name: 'Survival guides', link: '/guides' },
+                  { name: 'Relief camps', link: '/shelters' },
+                  { name: 'Weather and tide', link: '/weather' },
+                  { name: 'All helplines', link: '/emergency-contacts' },
                 ].map((item) => (
-                  <li key={item}>
-                    <a 
-                      href="#" 
-                      className="text-ocean-300/70 hover:text-white transition-colors duration-200 text-sm py-0.5 block"
-                    >
-                      {item}
+                  <li key={item.name}>
+                    <Link to={item.link} className="text-ocean-200 hover:text-white text-sm py-0.5 block">
+                      {item.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Emergency numbers */}
+            <div className="space-y-4">
+              <h4 className="text-sm font-semibold text-ocean-200">In an emergency, call</h4>
+              <ul className="space-y-1">
+                {[
+                  { name: 'National emergency', number: '112' },
+                  { name: 'Coast Guard', number: '1554' },
+                  { name: 'Disaster helpline', number: '1078' },
+                  { name: 'NDRF control room', number: '+91 97110 77372' },
+                ].map((item) => (
+                  <li key={item.number}>
+                    <a href={`tel:${item.number.replace(/ /g, '')}`} className="flex min-h-[44px] items-center justify-between gap-3 text-sm text-ocean-200 hover:text-white">
+                      <span>{item.name}</span>
+                      <span className="font-semibold text-white tabular-nums">{item.number}</span>
                     </a>
                   </li>
                 ))}
               </ul>
-            </motion.div>
-
-            {/* Contact & Social */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="space-y-6"
-            >
-              <h4 className="text-sm font-semibold text-ocean-300 uppercase tracking-wider">Connect With Us</h4>
-              
-              {/* Contact Info */}
-              <div className="space-y-4">
-                <div className="flex items-center space-x-3 text-ocean-300/70">
-                  <Mail className="h-4 w-4 text-ocean-400" />
-                  <span className="text-sm">support@coastguard.com</span>
-                </div>
-                <div className="flex items-center space-x-3 text-ocean-300/70">
-                  <Phone className="h-4 w-4 text-ocean-400" />
-                  <span className="text-sm">+1 (555) COAST-911</span>
-                </div>
-                <div className="flex items-center space-x-3 text-ocean-300/70">
-                  <MapPin className="h-4 w-4 text-ocean-400" />
-                  <span className="text-sm">Marine Safety Center, Ocean City</span>
-                </div>
-              </div>
-
-              {/* Social Media */}
-              <div>
-                <p className="text-sm text-gray-400 mb-3">Follow our mission</p>
-                <div className="flex space-x-4">
-                  {[
-                    { icon: Facebook, name: 'Facebook', color: 'hover:text-blue-400' },
-                    { icon: Twitter, name: 'Twitter', color: 'hover:text-sky-400' },
-                    { icon: Instagram, name: 'Instagram', color: 'hover:text-pink-400' },
-                    { icon: Linkedin, name: 'LinkedIn', color: 'hover:text-blue-500' },
-                  ].map((social) => (
-                    <motion.a
-                      key={social.name}
-                      href="#"
-                      whileHover={{ scale: 1.2, y: -2 }}
-                      transition={{ type: "spring", stiffness: 400 }}
-                      className={`text-gray-400 ${social.color} transition-colors duration-200`}
-                      aria-label={social.name}
-                    >
-                      <social.icon className="h-6 w-6" />
-                    </motion.a>
-                  ))}
-                </div>
-              </div>
-
-              {/* Newsletter Signup */}
-              <div className="space-y-3">
-                <p className="text-sm text-gray-400">Stay updated with coastal alerts</p>
-                <div className="flex space-x-2">
-                  <input
-                    type="email"
-                    placeholder="Enter your email"
-                    className="flex-1 px-3 py-2.5 bg-ocean-900/60 border border-ocean-700/40 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500/40 focus:border-ocean-500/40 placeholder:text-ocean-400/60"
-                  />
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="px-4 py-2.5 bg-ocean-500 hover:bg-ocean-400 rounded-xl text-white text-sm font-medium transition-all duration-200"
-                  >
-                    Subscribe
-                  </motion.button>
-                </div>
-              </div>
-            </motion.div>
+              <a href="https://github.com/SQUADRON-LEADER/CoastGuard" target="_blank" rel="noreferrer" className="inline-block text-sm text-ocean-200 underline hover:text-white">
+                Source code and issue tracker
+              </a>
+            </div>
           </div>
 
-          {/* Stats Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="mt-12 pt-8 border-t border-ocean-700/30"
-          >
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-              {[
-                { label: 'Active Guardians', value: '12,543', icon: Users },
-                { label: 'Reports Verified', value: '45,672', icon: Shield },
-                { label: 'Coastal Areas Protected', value: '1,234', icon: Map },
-                { label: 'Lives Impacted', value: '89,456', icon: Heart },
-              ].map((stat) => (
-                <motion.div
-                  key={stat.label}
-                  whileHover={{ y: -5 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                  className="space-y-2"
-                >
-                  <div className="flex justify-center">
-                    <stat.icon className="h-6 w-6 text-ocean-400" />
-                  </div>
-                  <div className="text-2xl font-bold text-white">{stat.value}</div>
-                  <div className="text-xs text-ocean-400">{stat.label}</div>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
         </div>
 
         {/* Bottom Bar */}
@@ -237,13 +143,7 @@ const Footer: React.FC = () => {
               
               {/* Copyright */}
               <div className="text-xs text-ocean-400">
-                © {currentYear} CoastGuard Platform. All rights reserved. 
-                <span className="mx-2">·</span>
-                <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-                <span className="mx-2">·</span>
-                <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-                <span className="mx-2">·</span>
-                <a href="#" className="hover:text-white transition-colors">Cookie Policy</a>
+                © {currentYear} CoastGuard. Released under the MIT License.
               </div>
 
               {/* Back to Top */}
