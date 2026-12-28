@@ -425,6 +425,9 @@ app.post('/api/auth/register', requireDb, async (req, res) => {
 app.post('/api/auth/login', requireDb, async (req, res) => {
   try {
     const { email, password } = req.body;
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
     
     // Find user by email
     const user = await User.findOne({ email });
@@ -513,6 +516,12 @@ app.patch('/api/users/:id/location', requireDb, async (req, res) => {
 app.get('/api/reports', requireDb, async (req, res) => {
   try {
     const { status, userId } = req.query;
+    if (status !== undefined && typeof status !== 'string') {
+      return res.status(400).json({ error: 'status must be a single value' });
+    }
+    if (userId !== undefined && (typeof userId !== 'string' || !mongoose.isValidObjectId(userId))) {
+      return res.status(400).json({ error: 'userId is not a valid id' });
+    }
     let query = {};
     
     if (status && status !== 'all') {
