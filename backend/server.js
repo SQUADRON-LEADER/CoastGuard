@@ -156,6 +156,17 @@ if (twilioClient) {
   console.log('⚠️  Twilio not configured - add credentials to .env to enable voice calls');
 }
 
+// Reject webhook requests that Twilio did not sign
+function verifyTwilio(req, res, next) {
+  const base = getWebhookBase();
+  if (!TWILIO_TOKEN || !base) return res.status(503).send('Twilio webhooks are not configured');
+  const signature = req.get('X-Twilio-Signature') || '';
+  if (!twilio.validateRequest(TWILIO_TOKEN, signature, `${base}${req.originalUrl}`, req.body || {})) {
+    return res.status(403).send('Invalid Twilio signature');
+  }
+  next();
+}
+
 // Map DTMF digits / speech keywords → hazard type
 const DISASTER_MAP = {
   '1': 'tsunami',
@@ -1243,7 +1254,7 @@ app.post('/api/twilio/call', async (req, res) => {
 });
 
 // POST /api/twilio/voice  →  Step 1: greet with detected location + ask disaster type
-app.post('/api/twilio/voice', (req, res) => {
+app.post('/api/twilio/voice', verifyTwilio, (req, res) => {
   try {
     const sessionId = req.query.session || '';
     const session = callSessions.get(sessionId) || {};
@@ -1310,7 +1321,7 @@ app.post('/api/twilio/voice', (req, res) => {
 });
 
 // POST /api/twilio/gather-disaster  →  Step 2: confirm disaster + save report + give rescue team details
-app.post('/api/twilio/gather-disaster', async (req, res) => {
+app.post('/api/twilio/gather-disaster', verifyTwilio, async (req, res) => {
   const VoiceResponse = twilio.twiml.VoiceResponse;
 
   const sendTwiml = (twiml) => { res.type('text/xml'); res.send(twiml.toString()); };
@@ -1415,7 +1426,7 @@ app.post('/api/twilio/gather-disaster', async (req, res) => {
 
 
 // POST /api/twilio/status  →  status callback
-app.post('/api/twilio/status', (req, res) => {
+app.post('/api/twilio/status', verifyTwilio, (req, res) => {
   const body = req.body || {};
   const { CallSid, CallStatus } = body;
   console.log(`📞 Call ${CallSid} status: ${CallStatus}`);
