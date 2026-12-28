@@ -1,5 +1,5 @@
 import React, { useState, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ReportsProvider } from './context/ReportsContext';
 import { Toaster } from 'react-hot-toast';
@@ -24,7 +24,6 @@ import MultilingualChatbot from './components/chat/MultilingualChatbot';
 import WhatsAppHelp from './components/help/WhatsAppHelp';
 import TwilioDisasterCall from './components/help/TwilioDisasterCall';
 import EvacuationAdvisor from './components/help/EvacuationAdvisor';
-// const VerificationDashboard = lazy(() => import('./components/verification/VerifierDashboard'));
 const CommunityDashboard = lazy(() => import('./components/verification/CommunityDashboard'));
 const WeatherAdvisoryBanner = lazy(() => import('./components/home/WeatherAdvisoryBanner'));
 const EmergencyContactDirectory = lazy(() => import('./components/help/EmergencyContactDirectory'));
@@ -35,6 +34,7 @@ const VolunteerDispatch = lazy(() => import('./components/community/VolunteerDis
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
   
   if (isLoading) {
     return (
@@ -47,7 +47,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
     );
   }
   
-  return isAuthenticated ? <>{children}</> : <Navigate to="/auth" replace />;
+  return isAuthenticated ? <>{children}</> : <Navigate to="/auth" replace state={{ from: location.pathname + location.search }} />;
 };
 
 const AppRoutes: React.FC = () => {
@@ -102,22 +102,8 @@ const AppRoutes: React.FC = () => {
             </ProtectedRoute>
           } 
         />
-        <Route 
-          path="/verifier-dashboard" 
-          element={
-            <ProtectedRoute>
-              <VerifierDashboard />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/community-dashboard" 
-          element={
-            <ProtectedRoute>
-              <CommunityDashboard />
-            </ProtectedRoute>
-          } 
-        />
+        <Route path="/verifier-dashboard" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/community-dashboard" element={<Navigate to="/dashboard" replace />} />
         <Route 
           path="/upload" 
           element={
