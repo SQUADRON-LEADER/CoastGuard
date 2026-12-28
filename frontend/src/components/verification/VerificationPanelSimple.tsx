@@ -1,3 +1,4 @@
+import ReportMedia from '../common/ReportMedia';
 import React, { useState } from 'react';
 import { CheckCircle, XCircle, Flag, MessageCircle, MapPin, Clock, User, AlertTriangle, ThumbsUp, ThumbsDown, Eye } from 'lucide-react';
 import { useReports } from '../../context/ReportsContext';
@@ -186,16 +187,7 @@ const VerificationPanelSimple: React.FC = () => {
                     <div>
                       {report.fileUrl && (
                         <div className="mb-3">
-                          <img
-                            src={report.fileUrl}
-                            alt="Report evidence"
-                            className="w-full h-32 object-cover rounded-lg"
-                            onLoad={() => console.log(`Image loaded: ${report.fileUrl}`)}
-                            onError={(e) => {
-                              console.error(`Image failed to load: ${report.fileUrl}`);
-                              e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2Y3ZjdmNyIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE0cHgiIGZpbGw9IiM5OTk5OTkiPkltYWdlIG5vdCBhdmFpbGFibGU8L3RleHQ+PC9zdmc+';
-                            }}
-                          />
+                          <ReportMedia src={report.fileUrl} type={report.type} alt="Report evidence" className="w-full h-32 object-cover rounded-lg" />
                         </div>
                       )}
                       

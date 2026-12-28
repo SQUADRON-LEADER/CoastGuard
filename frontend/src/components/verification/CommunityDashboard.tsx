@@ -1,3 +1,4 @@
+import ReportMedia from '../common/ReportMedia';
 import React, { useState, useEffect } from 'react';
 import BackgroundVideo from '../common/BackgroundVideo';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -425,21 +426,7 @@ const CommunityDashboard: React.FC = () => {
             >
               {/* Image Header */}
               <div className="relative h-48">
-                <img
-                  src={upload.fileUrl || upload.thumbnailUrl || ''}
-                  alt={upload.title}
-                  className="w-full h-full object-cover bg-gradient-to-br from-ocean-100 to-teal-100"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                    const parent = e.currentTarget.parentElement;
-                    if (parent && !parent.querySelector('.fallback-img')) {
-                      const fallback = document.createElement('div');
-                      fallback.className = 'fallback-img w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-teal-100';
-                      fallback.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-ocean-300 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 22V12h6v10"/></svg><span class="text-xs text-ocean-400 font-medium">No image attached</span>`;
-                      parent.appendChild(fallback);
-                    }
-                  }}
-                />
+                <ReportMedia src={upload.fileUrl || upload.thumbnailUrl} type={upload.type} alt={upload.title} className="h-full w-full object-cover" />
                 <div className="absolute top-3 left-3 flex items-center space-x-2">
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
                     upload.verificationStatus === 'verified' ? 'bg-emerald-50 text-emerald-700' :
@@ -764,11 +751,7 @@ const CommunityDashboard: React.FC = () => {
                   </div>
 
                   <div className="mb-6">
-                    <img
-                      src={selectedUpload.fileUrl}
-                      alt={selectedUpload.title}
-                      className="w-full h-48 object-cover rounded-xl mb-4"
-                    />
+                    <ReportMedia src={selectedUpload.fileUrl} type={selectedUpload.type} alt={selectedUpload.title} className="w-full h-48 object-cover rounded-xl mb-4" />
                     <h4 className="text-base font-bold text-ocean-800 mb-2">{selectedUpload.title}</h4>
                     <p className="text-ocean-500 text-sm">{selectedUpload.description}</p>
                   </div>

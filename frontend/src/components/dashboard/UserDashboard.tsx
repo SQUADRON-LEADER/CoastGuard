@@ -1,6 +1,6 @@
 import React from 'react';
 import BackgroundVideo from '../common/BackgroundVideo';
-import SmartImage from '../common/SmartImage';
+import ReportMedia from '../common/ReportMedia';
 import { motion } from 'framer-motion';
 import { UploadCloud, MapPin, Bell, BadgeCheck, Map, BarChart3, Trophy, Activity, Waves, ArrowUpRight, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -207,11 +207,7 @@ const UserDashboard: React.FC = () => {
               {userReports.length > 0 ? (
                 userReports.slice(0, 4).map(report => (
                   <div key={report.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px', background: '#F8FAFD', borderRadius: '12px', border: '1px solid rgba(10,37,64,0.06)' }}>
-                    <SmartImage
-                      src={report.thumbnailUrl || report.fileUrl}
-                      alt={report.title}
-                      style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: '8px', flexShrink: 0 }}
-                    />
+                    <ReportMedia src={report.thumbnailUrl || report.fileUrl} type={report.type} alt={report.title} thumbnail className="h-10 w-10 shrink-0 rounded-lg object-cover" />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontWeight: 600, fontSize: '0.8rem', color: '#061829', margin: '0 0 2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{report.title}</p>
                       <p style={{ fontSize: '0.7rem', color: '#8D9AB0', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{report.location.address}</p>

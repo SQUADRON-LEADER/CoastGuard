@@ -1,3 +1,4 @@
+import ReportMedia from '../common/ReportMedia';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -337,11 +338,7 @@ const CommunityFeed: React.FC = () => {
               {/* Image */}
               {upload.fileUrl && (
                 <div className="px-6 pb-4">
-                  <img
-                    src={upload.fileUrl}
-                    alt={upload.title}
-                    className="w-full h-64 object-cover rounded-xl"
-                  />
+                  <ReportMedia src={upload.fileUrl} type={upload.type} alt={upload.title} className="w-full h-64 object-cover rounded-xl" />
                 </div>
               )}
 
