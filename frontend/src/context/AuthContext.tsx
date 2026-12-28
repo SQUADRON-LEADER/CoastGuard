@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, AuthState, UserRole } from '../types';
+import { isAxiosError } from 'axios';
 import { api } from '../lib/mongodb';
 import { TOKEN_KEY } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 
 interface AuthContextType extends AuthState {
-  login: (email: string, password: string) => Promise<boolean>;
-  register: (userData: RegisterData) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<void>;
+  register: (userData: RegisterData) => Promise<void>;
   logout: () => void;
   updateUserLocation: (location: { lat: number; lng: number; address: string }) => void;
 }
@@ -19,6 +20,10 @@ interface RegisterData {
   role: UserRole;
   preferredLanguage: string;
 }
+
+const serverMessage = (error: unknown) =>
+  (isAxiosError(error) && error.response?.data?.error) ||
+  'The server could not be reached. It may be waking up, so try again in a minute.';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -69,7 +74,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     checkAuth();
   }, []);
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const login = async (email: string, password: string): Promise<void> => {
     try {
       const response = await api.post('/auth/login', { email, password });
       const userData = response.data.user;
@@ -101,14 +106,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         navigate('/dashboard', { replace: true });
       }
 
-      return true;
     } catch (error) {
-      console.error('Login error:', error);
-      return false;
+      throw new Error(serverMessage(error));
     }
   };
 
-  const register = async (userData: RegisterData): Promise<boolean> => {
+  const register = async (userData: RegisterData): Promise<void> => {
     try {
       const response = await api.post('/auth/register', userData);
       const newUserData = response.data.user;
@@ -139,10 +142,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         navigate('/dashboard', { replace: true });
       }
 
-      return true;
     } catch (error) {
-      console.error('AuthContext.register: Registration error:', error);
-      return false;
+      throw new Error(serverMessage(error));
     }
   };
 

@@ -1,4 +1,7 @@
+import Avatar from '../common/Avatar';
+import ReportMedia from '../common/ReportMedia';
 import React, { useState, useEffect } from 'react';
+import BackgroundVideo from '../common/BackgroundVideo';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Users, 
@@ -278,23 +281,7 @@ const CommunityDashboard: React.FC = () => {
   return (
     <div className="dashboard-bg" style={{ padding: '24px 24px 48px', minHeight: '100vh', position: 'relative' }}>
       {/* Background Video */}
-      <video
-        src="/bg.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-        style={{
-          position: 'fixed',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          opacity: 0.15,
-          zIndex: 0,
-          pointerEvents: 'none',
-        }}
-      />
+      <BackgroundVideo opacity={0.15} />
       <div style={{ maxWidth: 1280, margin: '0 auto', position: 'relative', zIndex: 10 }}>
         {/* ── HERO BAR ── */}
         <motion.div
@@ -440,21 +427,7 @@ const CommunityDashboard: React.FC = () => {
             >
               {/* Image Header */}
               <div className="relative h-48">
-                <img
-                  src={upload.fileUrl || upload.thumbnailUrl || ''}
-                  alt={upload.title}
-                  className="w-full h-full object-cover bg-gradient-to-br from-ocean-100 to-teal-100"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                    const parent = e.currentTarget.parentElement;
-                    if (parent && !parent.querySelector('.fallback-img')) {
-                      const fallback = document.createElement('div');
-                      fallback.className = 'fallback-img w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-teal-100';
-                      fallback.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-ocean-300 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 22V12h6v10"/></svg><span class="text-xs text-ocean-400 font-medium">No image attached</span>`;
-                      parent.appendChild(fallback);
-                    }
-                  }}
-                />
+                <ReportMedia src={upload.fileUrl || upload.thumbnailUrl} type={upload.type} alt={upload.title} className="h-full w-full object-cover" />
                 <div className="absolute top-3 left-3 flex items-center space-x-2">
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
                     upload.verificationStatus === 'verified' ? 'bg-emerald-50 text-emerald-700' :
@@ -554,11 +527,7 @@ const CommunityDashboard: React.FC = () => {
                     <span>{upload.location.address.split(',')[0]}</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <img
-                      src={upload.userAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                      alt={upload.userName}
-                      className="w-6 h-6 rounded-full"
-                    />
+                    <Avatar src={upload.userAvatar} name={upload.userName} className="w-6 h-6" />
                     <span>{upload.userName}</span>
                   </div>
                 </div>
@@ -636,11 +605,7 @@ const CommunityDashboard: React.FC = () => {
                     <div className="space-y-3 mb-4">
                       {upload.comments.slice(0, 2).map((comment) => (
                         <div key={comment.id} className="flex items-start space-x-3">
-                          <img
-                            src={comment.userAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                            alt={comment.userName}
-                            className="w-8 h-8 rounded-full"
-                          />
+                          <Avatar src={comment.userAvatar} name={comment.userName} className="w-8 h-8" />
                           <div className="flex-1">
                             <div className="flex items-center space-x-2 mb-1">
                               <span className="font-medium text-gray-800 text-sm">{comment.userName}</span>
@@ -653,11 +618,7 @@ const CommunityDashboard: React.FC = () => {
                     </div>
                     
                     <div className="flex items-center space-x-3">
-                      <img
-                        src={user?.avatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                        alt={user?.name || 'You'}
-                        className="w-8 h-8 rounded-full"
-                      />
+                      <Avatar src={user?.avatar} name={user?.name} className="w-8 h-8" />
                       <div className="flex-1 flex space-x-2">
                         <input
                           type="text"
@@ -779,11 +740,7 @@ const CommunityDashboard: React.FC = () => {
                   </div>
 
                   <div className="mb-6">
-                    <img
-                      src={selectedUpload.fileUrl}
-                      alt={selectedUpload.title}
-                      className="w-full h-48 object-cover rounded-xl mb-4"
-                    />
+                    <ReportMedia src={selectedUpload.fileUrl} type={selectedUpload.type} alt={selectedUpload.title} className="w-full h-48 object-cover rounded-xl mb-4" />
                     <h4 className="text-base font-bold text-ocean-800 mb-2">{selectedUpload.title}</h4>
                     <p className="text-ocean-500 text-sm">{selectedUpload.description}</p>
                   </div>
