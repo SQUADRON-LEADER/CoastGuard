@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ReportsProvider } from './context/ReportsContext';
@@ -8,27 +8,27 @@ import Footer from './components/layout/Footer';
 import LoadingScreen from './components/layout/LoadingScreen';
 import LandingPage from './components/home/LandingPage';
 import AuthPage from './components/auth/AuthPage';
-import UserDashboard from './components/dashboard/UserDashboard';
-import VerifierDashboard from './components/dashboard/VerifierDashboard';
-import AdvancedUploadForm from './components/upload/AdvancedUploadForm';
-import CommunityFeed from './components/community/CommunityFeed';
-import VerificationPanel from './components/verification/VerificationPanelSimple';
-import UpdatesPanel from './components/updates/UpdatesPanel';
-import InteractiveMap from './components/map/InteractiveMap';
-import AnalyticsPanel from './components/analytics/AnalyticsPanel';
-import SocialMediaFeed from './components/analytics/SocialMediaFeed';
-import LeaderboardPanel from './components/gamification/LeaderboardPanel';
+const UserDashboard = lazy(() => import('./components/dashboard/UserDashboard'));
+const VerifierDashboard = lazy(() => import('./components/dashboard/VerifierDashboard'));
+const AdvancedUploadForm = lazy(() => import('./components/upload/AdvancedUploadForm'));
+const CommunityFeed = lazy(() => import('./components/community/CommunityFeed'));
+const VerificationPanel = lazy(() => import('./components/verification/VerificationPanelSimple'));
+const UpdatesPanel = lazy(() => import('./components/updates/UpdatesPanel'));
+const InteractiveMap = lazy(() => import('./components/map/InteractiveMap'));
+const AnalyticsPanel = lazy(() => import('./components/analytics/AnalyticsPanel'));
+const SocialMediaFeed = lazy(() => import('./components/analytics/SocialMediaFeed'));
+const LeaderboardPanel = lazy(() => import('./components/gamification/LeaderboardPanel'));
 import MultilingualChatbot from './components/chat/MultilingualChatbot';
 import WhatsAppHelp from './components/help/WhatsAppHelp';
 import TwilioDisasterCall from './components/help/TwilioDisasterCall';
 import EvacuationAdvisor from './components/help/EvacuationAdvisor';
-// import VerificationDashboard from './components/verification/VerifierDashboard';
-import CommunityDashboard from './components/verification/CommunityDashboard';
-import WeatherAdvisoryBanner from './components/home/WeatherAdvisoryBanner';
-import EmergencyContactDirectory from './components/help/EmergencyContactDirectory';
-import ReliefCampTracker from './components/help/ReliefCampTracker';
-import DisasterGuides from './components/help/DisasterGuides';
-import VolunteerDispatch from './components/community/VolunteerDispatch';
+// const VerificationDashboard = lazy(() => import('./components/verification/VerifierDashboard'));
+const CommunityDashboard = lazy(() => import('./components/verification/CommunityDashboard'));
+const WeatherAdvisoryBanner = lazy(() => import('./components/home/WeatherAdvisoryBanner'));
+const EmergencyContactDirectory = lazy(() => import('./components/help/EmergencyContactDirectory'));
+const ReliefCampTracker = lazy(() => import('./components/help/ReliefCampTracker'));
+const DisasterGuides = lazy(() => import('./components/help/DisasterGuides'));
+const VolunteerDispatch = lazy(() => import('./components/community/VolunteerDispatch'));
 
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -78,6 +78,7 @@ const AppRoutes: React.FC = () => {
         </>
       )}
       
+      <Suspense fallback={<p role="status" className="py-24 text-center text-ocean-700">Loading page…</p>}>
       <Routes>
         <Route 
           path="/" 
@@ -226,6 +227,7 @@ const AppRoutes: React.FC = () => {
         <Route path="*" element={<Navigate to="/" replace />} />
 
       </Routes>
+      </Suspense>
       
       {/* Footer - Always visible */}
       <Footer />
