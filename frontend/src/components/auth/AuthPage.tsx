@@ -6,7 +6,7 @@ import AuthLayout from './AuthLayout';
 import { validateAuth } from '../../lib/authValidation';
 import AuthField from './AuthField';
 import React, { useState } from 'react';
-import { useSearchParams, Link, Navigate } from 'react-router-dom';
+import { useSearchParams, useLocation, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
   Mail,
@@ -23,6 +23,7 @@ const AuthPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { login, register, isAuthenticated } = useAuth();
   const { i18n } = useTranslation();
+  const location = useLocation();
 
   const isRegister = searchParams.get('mode') === 'register';
   const roleParam = searchParams.get('role');
@@ -64,7 +65,10 @@ const AuthPage: React.FC = () => {
   };
 
   // Also covers the moment sign-in succeeds
-  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
+  if (isAuthenticated) {
+    const from = (location.state as { from?: string } | null)?.from;
+    return <Navigate to={from ?? '/dashboard'} replace />;
+  }
 
   return (
     <AuthLayout
@@ -135,7 +139,7 @@ const AuthPage: React.FC = () => {
 
             <p className="text-center text-sm text-sand-700">
               {isRegister ? 'Already have an account? ' : "Don't have an account? "}
-              <Link to={isRegister ? '/auth' : '/auth?mode=register'} className="inline-block py-2 font-semibold text-ocean-700 underline">
+              <Link to={isRegister ? '/auth' : '/auth?mode=register'} state={location.state} className="inline-block py-2 font-semibold text-ocean-700 underline">
                 {isRegister ? 'Sign in' : 'Create one'}
               </Link>
             </p>
