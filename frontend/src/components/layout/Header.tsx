@@ -1,8 +1,9 @@
+import { ROLES, canReview } from '../../lib/roles';
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { 
-  User, 
+  
   LogOut, 
   Menu, 
   X} from 'lucide-react';
@@ -20,21 +21,25 @@ const Header: React.FC = () => {
 
   // One list for desktop and mobile, so phones never lose a page
   const navLinks = [
-    { to: '/dashboard', label: user?.role === 'verifier_protector' ? 'Dashboard (Verifier)' : user?.role === 'community_validator' ? 'Dashboard (Community)' : t('nav.dashboard') },
+    { to: '/dashboard', label: t('nav.dashboard') },
     { to: '/map', label: 'Interactive Map' },
     { to: '/weather', label: 'Weather & Tide' },
     { to: '/shelters', label: 'Relief Camps' },
     { to: '/emergency-contacts', label: 'SOS Helplines' },
     { to: '/guides', label: 'Survival Guides' },
     ...(user?.role === 'community_user' ? [{ to: '/upload', label: 'Submit Report' }] : []),
-    ...(user?.role === 'verifier_protector' ? [
-      { to: '/verify', label: t('nav.verify') },
-      { to: '/analytics', label: t('nav.analytics') },
-    ] : []),
-    ...(user?.role === 'community_validator' ? [{ to: '/community-dashboard', label: t('nav.validation') }] : []),
+    ...(canReview(user) ? [{ to: '/verify', label: t('nav.verify') }] : []),
+    ...(user?.role === 'verifier_protector' ? [{ to: '/analytics', label: t('nav.analytics') }] : []),
     { to: '/community', label: t('nav.community') },
     { to: '/leaderboard', label: t('nav.leaderboard') },
   ];
+
+  // The few daily pages stay on the bar; the rest go under "More" so nothing overflows
+  const onBar = ['/dashboard', '/map', user?.role === 'community_user' ? '/upload' : '/verify', '/community'];
+  const primary = navLinks.filter(l => onBar.includes(l.to));
+  const more = navLinks.filter(l => !onBar.includes(l.to));
+  const desktopLink = (to: string) =>
+    `rounded-lg px-3 py-2 text-sm font-medium ${currentPage === to ? 'bg-ocean-50 text-ocean-900' : 'text-sand-800 hover:bg-sand-100 hover:text-ocean-900'}`;
 
   return (
     <motion.header 
@@ -46,7 +51,7 @@ const Header: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-3 group">
+          <Link to="/" className="flex shrink-0 items-center space-x-3 group">
             <motion.div
               whileHover={{ scale: 1.05 }}
               transition={{ type: "spring", stiffness: 300 }}
@@ -55,7 +60,7 @@ const Header: React.FC = () => {
               <img src="/logo.png" alt="CoastGuard Logo" className="h-11 w-11 rounded-full object-cover shadow-sm ring-2 ring-blue-500/20" />
             </motion.div>
             <div className="flex flex-col">
-              <span className="text-2xl font-bold tracking-tight text-ocean-800 leading-none">
+              <span className="text-xl font-bold tracking-tight text-ocean-800 leading-none sm:text-2xl">
                 CoastGuard
               </span>
               <span className="text-xs text-ocean-500 font-medium hidden sm:block leading-none mt-0.5">
@@ -67,45 +72,21 @@ const Header: React.FC = () => {
           {isAuthenticated ? (
             <div className="flex items-center space-x-1 lg:space-x-2">
               {/* Desktop Navigation */}
-              <nav className="hidden lg:flex items-center space-x-1">
-                {navLinks.map(link => (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    style={{
-                      position: 'relative',
-                      padding: '6px 12px',
-                      borderRadius: '8px',
-                      fontSize: '0.875rem',
-                      fontWeight: 500,
-                      textDecoration: 'none',
-                      transition: 'all 0.2s',
-                      color: currentPage === link.to ? '#0A2540' : 'rgba(10,37,64,0.55)',
-                      background: currentPage === link.to ? 'rgba(59,158,255,0.08)' : 'transparent',
-                    }}
-                    onMouseEnter={e => {
-                      if (currentPage !== link.to) {
-                        (e.currentTarget as HTMLElement).style.color = '#0A2540';
-                        (e.currentTarget as HTMLElement).style.background = 'rgba(10,37,64,0.04)';
-                      }
-                    }}
-                    onMouseLeave={e => {
-                      if (currentPage !== link.to) {
-                        (e.currentTarget as HTMLElement).style.color = 'rgba(10,37,64,0.55)';
-                        (e.currentTarget as HTMLElement).style.background = 'transparent';
-                      }
-                    }}
-                  >
+              <nav aria-label="Main" className="hidden items-center gap-1 whitespace-nowrap lg:flex">
+                {primary.map(link => (
+                  <Link key={link.to} to={link.to} aria-current={currentPage === link.to ? 'page' : undefined} className={desktopLink(link.to)}>
                     {link.label}
-                    {currentPage === link.to && (
-                      <span style={{
-                        position: 'absolute', bottom: -1, left: '50%', transform: 'translateX(-50%)',
-                        width: '60%', height: '2px', borderRadius: '1px',
-                        background: 'linear-gradient(90deg, #3B9EFF, #0891B2)',
-                      }} />
-                    )}
                   </Link>
                 ))}
+                {/* Keyed by path so the menu closes after choosing a page */}
+                <details key={currentPage} className="relative" onKeyDown={e => { if (e.key === 'Escape') e.currentTarget.open = false; }}>
+                  <summary className={`cursor-pointer list-none ${desktopLink('')}`}>More ▾</summary>
+                  <ul className="absolute right-0 z-20 mt-2 w-52 rounded-xl border border-sand-200 bg-white py-1 shadow-card-hover">
+                    {more.map(link => (
+                      <li key={link.to}><Link to={link.to} aria-current={currentPage === link.to ? 'page' : undefined} className={`block ${desktopLink(link.to)}`}>{link.label}</Link></li>
+                    ))}
+                  </ul>
+                </details>
               </nav>
 
               {/* Divider */}
@@ -128,21 +109,13 @@ const Header: React.FC = () => {
                   <div className="hidden sm:flex items-center space-x-2 px-2.5 py-1.5 rounded-xl"
                     style={{ background: 'rgba(10,37,64,0.05)', border: '1px solid rgba(10,37,64,0.07)' }}
                   >
-                    <div style={{
-                      width: 28, height: 28, borderRadius: '8px',
-                      background: [
-                        user?.role === 'verifier_protector' ? 'linear-gradient(135deg, #FF5A5F, #E0484D)' :
-                        user?.role === 'community_validator' ? 'linear-gradient(135deg, #059669, #047857)' :
-                        'linear-gradient(135deg, #0A2540, #1565C0)'
-                      ].join(''),
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                    }}>
-                      <User className="h-3.5 w-3.5 text-white" />
+                    <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${user ? ROLES[user.role].solid : ''}`}>
+                      {user && React.createElement(ROLES[user.role].icon, { className: 'h-3.5 w-3.5 text-white', 'aria-hidden': true })}
                     </div>
                     <div className="hidden md:block">
                       <p className="text-xs font-semibold text-ocean-800 max-w-[90px] truncate leading-none" style={{ marginBottom: '2px' }}>{user?.name}</p>
-                      <p className="text-ocean-400 leading-none" style={{ fontSize: '0.62rem' }}>
-                        {user?.role === 'verifier_protector' ? 'Verifier' : user?.role === 'community_validator' ? 'Validator' : 'Community'}
+                      <p className="text-sand-700 leading-none" style={{ fontSize: '0.62rem' }}>
+                        {user && ROLES[user.role].short}
                       </p>
                     </div>
                   </div>
