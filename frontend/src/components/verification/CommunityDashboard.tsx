@@ -1,44 +1,29 @@
+import Avatar from '../common/Avatar';
+import ReportMedia from '../common/ReportMedia';
 import React, { useState, useEffect } from 'react';
+import DashboardShell from '../dashboard/DashboardShell';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Users, 
+import {  
   MessageSquare, 
   ThumbsUp, 
   ThumbsDown,
   Star,
-  Award,
   CheckCircle,
   XCircle,
   MapPin,
   Eye,
-  Heart,
-  Share2,
-  Flag,
   Search} from 'lucide-react';
 import { Upload, Comment } from '../../types';
-import { formatTimeAgo, getHazardIcon } from '../../lib/utils';
+import { formatTimeAgo } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { useReports } from '../../context/ReportsContext';
 import { ReportAccuracyDisplay } from '../common/ReportAccuracyDisplay';
 import toast from 'react-hot-toast';
 
-interface CommunityValidation {
-  id: string;
-  uploadId: string;
-  userId: string;
-  userName: string;
-  validationType: 'accuracy' | 'relevance' | 'safety' | 'completeness';
-  score: number; // 1-5 stars
-  comment: string;
-  timestamp: Date;
-  helpful: number;
-}
-
 const CommunityDashboard: React.FC = () => {
   const { user } = useAuth();
   const { reports, updateReport } = useReports();
   const [uploads, setUploads] = useState<Upload[]>([]);
-  const [validations, setValidations] = useState<CommunityValidation[]>([]);
   const [selectedUpload, setSelectedUpload] = useState<Upload | null>(null);
   const [showValidationModal, setShowValidationModal] = useState(false);
   const [validationForm, setValidationForm] = useState({
@@ -48,7 +33,7 @@ const CommunityDashboard: React.FC = () => {
     completeness: 0,
     comment: '',
   });
-  const [filter, setFilter] = useState<'all' | 'pending' | 'validated' | 'assigned'>('assigned');
+  const [filter, setFilter] = useState<'all' | 'pending' | 'validated'>('pending');
   const [searchQuery, setSearchQuery] = useState('');
   const [userVotes, setUserVotes] = useState<Record<string, 'up' | 'down' | null>>({});
   const [discussionMode, setDiscussionMode] = useState(false);
@@ -66,33 +51,7 @@ const CommunityDashboard: React.FC = () => {
       (upload.upvotes ?? 0) >= 5
     );
     setUploads(communityUploads);
-    
-    // Mock validation data
-    setValidations([
-      {
-        id: '1',
-        uploadId: '1',
-        userId: user?.id || '',
-        userName: user?.name || '',
-        validationType: 'accuracy',
-        score: 4,
-        comment: 'Location and timing seem accurate based on local conditions',
-        timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-        helpful: 3,
-      },
-      {
-        id: '2',
-        uploadId: '2',
-        userId: user?.id || '',
-        userName: user?.name || '',
-        validationType: 'safety',
-        score: 5,
-        comment: 'Critical safety information - immediate action needed',
-        timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
-        helpful: 7,
-      },
-    ]);
-  }, [user, reports]);
+      }, [user, reports]);
 
   const filteredUploads = uploads.filter(upload => {
     if (searchQuery && !upload.title.toLowerCase().includes(searchQuery.toLowerCase()) &&
@@ -103,7 +62,6 @@ const CommunityDashboard: React.FC = () => {
     switch (filter) {
       case 'pending': return upload.verificationStatus === 'pending';
       case 'validated': return upload.verificationStatus === 'verified';
-      case 'assigned': return upload.upvotes >= 3; // Community interest threshold
       default: return true;
     }
   });
@@ -144,23 +102,6 @@ const CommunityDashboard: React.FC = () => {
   const submitValidation = async () => {
     if (!selectedUpload) return;
     
-    const avgScore = (validationForm.accuracy + validationForm.relevance + 
-                     validationForm.safety + validationForm.completeness) / 4;
-    
-    const newValidation: CommunityValidation = {
-      id: Date.now().toString(),
-      uploadId: selectedUpload.id,
-      userId: user?.id || '',
-      userName: user?.name || '',
-      validationType: 'accuracy', // Primary validation type
-      score: avgScore,
-      comment: validationForm.comment,
-      timestamp: new Date(),
-      helpful: 0,
-    };
-    
-    setValidations(prev => [...prev, newValidation]);
-
     // Mark the report as verified and update local state so it moves to the validated tab
     const updatedFields = {
       verificationStatus: 'verified' as const,
@@ -168,23 +109,18 @@ const CommunityDashboard: React.FC = () => {
       verifiedAt: new Date(),
     };
 
-    setUploads(prev =>
-      prev.map(upload =>
-        upload.id === selectedUpload.id ? { ...upload, ...updatedFields } : upload
-      )
-    );
-
     try {
       await updateReport(selectedUpload.id, updatedFields);
     } catch (error) {
-      console.error('Failed to persist validation status:', error);
+      toast.error(`Not saved. ${(error as Error).message}`);
+      return;
     }
 
     setShowValidationModal(false);
     setSelectedUpload(null);
     setValidationForm({ accuracy: 0, relevance: 0, safety: 0, completeness: 0, comment: '' });
     
-    toast.success('Validation submitted! Report marked as verified (+10 community points)');
+    toast.success('Report marked as verified');
   };
 
   const openRejectModal = (upload: Upload) => {
@@ -202,19 +138,18 @@ const CommunityDashboard: React.FC = () => {
       verifiedAt: new Date(),
       flagReason: rejectionReason,
     };
-    setUploads(prev =>
-      prev.map(u => u.id === rejectTarget.id ? { ...u, ...updatedFields } : u)
-    );
     try {
       await updateReport(rejectTarget.id, updatedFields);
     } catch (err) {
-      console.error('Failed to persist rejection:', err);
+      toast.error(`Not saved. ${(err as Error).message}`);
+      setIsRejecting(false);
+      return;
     }
     setIsRejecting(false);
     setShowRejectModal(false);
     setRejectTarget(null);
     setRejectionReason('');
-    toast.success('Report rejected and flagged for review.');
+    toast.success('Report rejected');
   };
 
   const addComment = (uploadId: string) => {
@@ -261,124 +196,25 @@ const CommunityDashboard: React.FC = () => {
     </div>
   );
 
-  const userStats = {
-    validationsCompleted: validations.filter(v => v.userId === user?.id).length,
-    helpfulVotes: validations.filter(v => v.userId === user?.id).reduce((sum, v) => sum + v.helpful, 0),
-    communityRank: 12, // Mock rank
-    pointsEarned: 245, // Mock points
-  };
-
-  const statAccents: Record<string, string> = {
-    'Validations Completed': '#059669',
-    'Helpful Votes Received': '#3B9EFF',
-    'Community Rank': '#8B5CF6',
-    'Points Earned': '#F59E0B',
-  };
 
   return (
-    <div className="dashboard-bg" style={{ padding: '24px 24px 48px', minHeight: '100vh', position: 'relative' }}>
+    <>
       {/* Background Video */}
-      <video
-        src="/bg.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-        style={{
-          position: 'fixed',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          opacity: 0.15,
-          zIndex: 0,
-          pointerEvents: 'none',
-        }}
-      />
-      <div style={{ maxWidth: 1280, margin: '0 auto', position: 'relative', zIndex: 10 }}>
-        {/* ── HERO BAR ── */}
-        <motion.div
-          initial={{ opacity: 0, y: -16 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="dash-hero"
-          style={{ marginBottom: '24px' }}
-        >
-          <div className="dash-hero-grid" />
-          <div style={{ position: 'relative', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              <div style={{
-                width: 52, height: 52, borderRadius: '16px',
-                background: 'rgba(255,255,255,0.12)',
-                border: '1px solid rgba(255,255,255,0.2)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                backdropFilter: 'blur(8px)',
-              }}>
-                <Users size={26} color="white" />
-              </div>
-              <div>
-                <h1 style={{ color: 'white', fontSize: 'clamp(1.1rem,2.5vw,1.5rem)', fontWeight: 700, margin: 0, letterSpacing: '-0.03em' }}>
-                  Community Validation Dashboard
-                </h1>
-                <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.84rem', margin: '4px 0 0' }}>
-                  Help verify and validate community reports — earn points for every contribution
-                </p>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <div style={{ padding: '8px 16px', borderRadius: '99px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <div className="live-dot" />
-                <span style={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.78rem', fontWeight: 500 }}>Community active</span>
-              </div>
-              <button
-                onClick={() => setDiscussionMode(!discussionMode)}
-                style={{
-                  padding: '8px 18px', borderRadius: '99px', border: 'none', cursor: 'pointer',
-                  background: discussionMode ? 'rgba(59,158,255,0.85)' : 'rgba(255,255,255,0.12)',
-                  color: 'white', fontSize: '0.78rem', fontWeight: 600,
-                  display: 'flex', alignItems: 'center', gap: '6px',
-                  transition: 'all 0.2s',
-                }}
-              >
-                <MessageSquare size={13} />
-                <span>Discussion Mode</span>
-              </button>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ── STAT CARDS ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '18px', marginBottom: '24px' }}>
-          {[
-            { title: 'Validations Completed', value: userStats.validationsCompleted, icon: CheckCircle },
-            { title: 'Helpful Votes Received', value: userStats.helpfulVotes, icon: ThumbsUp },
-            { title: 'Community Rank', value: `#${userStats.communityRank}`, icon: Award },
-            { title: 'Points Earned', value: userStats.pointsEarned, icon: Star },
-          ].map((stat, index) => {
-            const accent = statAccents[stat.title] || '#3B9EFF';
-            return (
-              <motion.div
-                key={stat.title}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.08 }}
-                className="premium-stat"
-                style={{ '--stat-color': `${accent}22` } as React.CSSProperties}
-              >
-                <div style={{ display: 'inline-flex', padding: '10px', borderRadius: '12px', marginBottom: '12px', background: `${accent}18` }}>
-                  <stat.icon size={20} color={accent} />
-                </div>
-                <div style={{
-                  fontSize: '1.9rem', fontWeight: 800, letterSpacing: '-0.04em',
-                  background: `linear-gradient(135deg, ${accent}, ${accent}99)`,
-                  WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                  marginBottom: '4px',
-                }}>{stat.value}</div>
-                <p style={{ color: '#8D9AB0', fontSize: '0.78rem', fontWeight: 500, margin: 0 }}>{stat.title}</p>
-                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '3px', borderRadius: '0 0 16px 16px', background: `linear-gradient(90deg, ${accent}, ${accent}44)`, opacity: 0.7 }} />
-              </motion.div>
-            );
-          })}
-        </div>
+      <DashboardShell
+        role="community_validator"
+        name={user?.name}
+        stats={[
+          { label: 'Waiting for review', value: reports.filter(r => r.verificationStatus === 'pending').length },
+          { label: 'Verified by you', value: reports.filter(r => r.verificationStatus === 'verified' && r.verifiedBy === user?.name).length },
+          { label: 'Rejected by you', value: reports.filter(r => r.verificationStatus === 'rejected' && r.verifiedBy === user?.name).length },
+          { label: 'All reports', value: reports.length },
+        ]}
+      >
+        <div className="lg:col-span-3">
+        <button type="button" aria-pressed={discussionMode} onClick={() => setDiscussionMode(!discussionMode)}
+          className={`mb-3 min-h-11 rounded-xl border px-4 font-semibold ${discussionMode ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-sand-300 text-ocean-800'}`}>
+          Show discussion
+        </button>
 
         {/* ── SEARCH AND FILTERS ── */}
         <div className="premium-card" style={{ marginBottom: '24px' }}>
@@ -405,7 +241,6 @@ const CommunityDashboard: React.FC = () => {
 
             <div style={{ display: 'flex', background: '#F8FAFD', borderRadius: '12px', padding: '4px', border: '1px solid rgba(10,37,64,0.08)', gap: '2px' }}>
               {[
-                { value: 'assigned', label: 'Assigned to Me' },
                 { value: 'pending', label: 'Pending' },
                 { value: 'validated', label: 'Validated' },
                 { value: 'all', label: 'All Reports' },
@@ -440,21 +275,7 @@ const CommunityDashboard: React.FC = () => {
             >
               {/* Image Header */}
               <div className="relative h-48">
-                <img
-                  src={upload.fileUrl || upload.thumbnailUrl || ''}
-                  alt={upload.title}
-                  className="w-full h-full object-cover bg-gradient-to-br from-ocean-100 to-teal-100"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                    const parent = e.currentTarget.parentElement;
-                    if (parent && !parent.querySelector('.fallback-img')) {
-                      const fallback = document.createElement('div');
-                      fallback.className = 'fallback-img w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-teal-100';
-                      fallback.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-ocean-300 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 22V12h6v10"/></svg><span class="text-xs text-ocean-400 font-medium">No image attached</span>`;
-                      parent.appendChild(fallback);
-                    }
-                  }}
-                />
+                <ReportMedia src={upload.fileUrl || upload.thumbnailUrl} type={upload.type} alt={upload.title} className="h-full w-full object-cover" />
                 <div className="absolute top-3 left-3 flex items-center space-x-2">
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
                     upload.verificationStatus === 'verified' ? 'bg-emerald-50 text-emerald-700' :
@@ -531,7 +352,6 @@ const CommunityDashboard: React.FC = () => {
                 {/* Hazard Info */}
                 {upload.hazardType && (
                   <div className="flex items-center space-x-2 mb-4">
-                    <span className="text-2xl">{getHazardIcon(upload.hazardType)}</span>
                     <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-sm font-medium capitalize">
                       {upload.hazardType.replace('_', ' ')}
                     </span>
@@ -554,33 +374,8 @@ const CommunityDashboard: React.FC = () => {
                     <span>{upload.location.address.split(',')[0]}</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <img
-                      src={upload.userAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                      alt={upload.userName}
-                      className="w-6 h-6 rounded-full"
-                    />
+                    <Avatar src={upload.userAvatar} name={upload.userName} className="w-6 h-6" />
                     <span>{upload.userName}</span>
-                  </div>
-                </div>
-
-                {/* Community Validation Summary */}
-                <div className="bg-sand-50 rounded-xl p-4 mb-4">
-                  <h4 className="font-medium text-ocean-800 text-xs mb-2">Community Validation</h4>
-                  <div className="grid grid-cols-2 gap-4 text-xs">
-                    <div>
-                      <span className="text-ocean-500">Accuracy:</span>
-                      <div className="flex items-center space-x-2">
-                        <StarRating value={4} onChange={() => {}} readonly />
-                        <span className="text-ocean-400">(12 votes)</span>
-                      </div>
-                    </div>
-                    <div>
-                      <span className="text-ocean-500">Relevance:</span>
-                      <div className="flex items-center space-x-2">
-                        <StarRating value={5} onChange={() => {}} readonly />
-                        <span className="text-ocean-400">(8 votes)</span>
-                      </div>
-                    </div>
                   </div>
                 </div>
 
@@ -618,15 +413,6 @@ const CommunityDashboard: React.FC = () => {
                   </div>
 
                   <div className="flex items-center space-x-2">
-                    <button className="text-gray-600 hover:text-red-600 transition-colors">
-                      <Heart className="h-5 w-5" />
-                    </button>
-                    <button className="text-gray-600 hover:text-blue-600 transition-colors">
-                      <Share2 className="h-5 w-5" />
-                    </button>
-                    <button className="text-gray-600 hover:text-orange-600 transition-colors">
-                      <Flag className="h-5 w-5" />
-                    </button>
                   </div>
                 </div>
 
@@ -636,11 +422,7 @@ const CommunityDashboard: React.FC = () => {
                     <div className="space-y-3 mb-4">
                       {upload.comments.slice(0, 2).map((comment) => (
                         <div key={comment.id} className="flex items-start space-x-3">
-                          <img
-                            src={comment.userAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                            alt={comment.userName}
-                            className="w-8 h-8 rounded-full"
-                          />
+                          <Avatar src={comment.userAvatar} name={comment.userName} className="w-8 h-8" />
                           <div className="flex-1">
                             <div className="flex items-center space-x-2 mb-1">
                               <span className="font-medium text-gray-800 text-sm">{comment.userName}</span>
@@ -653,11 +435,7 @@ const CommunityDashboard: React.FC = () => {
                     </div>
                     
                     <div className="flex items-center space-x-3">
-                      <img
-                        src={user?.avatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                        alt={user?.name || 'You'}
-                        className="w-8 h-8 rounded-full"
-                      />
+                      <Avatar src={user?.avatar} name={user?.name} className="w-8 h-8" />
                       <div className="flex-1 flex space-x-2">
                         <input
                           type="text"
@@ -779,11 +557,7 @@ const CommunityDashboard: React.FC = () => {
                   </div>
 
                   <div className="mb-6">
-                    <img
-                      src={selectedUpload.fileUrl}
-                      alt={selectedUpload.title}
-                      className="w-full h-48 object-cover rounded-xl mb-4"
-                    />
+                    <ReportMedia src={selectedUpload.fileUrl} type={selectedUpload.type} alt={selectedUpload.title} className="w-full h-48 object-cover rounded-xl mb-4" />
                     <h4 className="text-base font-bold text-ocean-800 mb-2">{selectedUpload.title}</h4>
                     <p className="text-ocean-500 text-sm">{selectedUpload.description}</p>
                   </div>
@@ -863,8 +637,9 @@ const CommunityDashboard: React.FC = () => {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
-    </div>
+        </div>
+      </DashboardShell>
+    </>
   );
 };
 

@@ -4,6 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "check:offline": "node --experimental-strip-types scripts/offlineSync.check.mjs",
+    "check:queue": "node --experimental-strip-types scripts/reviewQueue.check.mjs",
+    "check:auth": "node --experimental-strip-types scripts/authValidation.check.mjs",
+    "check:media": "node --experimental-strip-types scripts/mediaKind.check.mjs",
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",

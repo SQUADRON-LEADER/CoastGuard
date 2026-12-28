@@ -8,10 +8,13 @@ interface WhatsAppHelpProps {
 }
 
 const WhatsAppHelp: React.FC<WhatsAppHelpProps> = ({ 
-  phoneNumber = "1234567890", // Replace with your actual WhatsApp business number
+  phoneNumber = import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined,
   message = "Hello! I need help with the platform." 
 }) => {
   const { t } = useTranslation();
+
+  // No number configured: show nothing instead of messaging a stranger
+  if (!phoneNumber) return null;
 
   const handleWhatsAppClick = () => {
     const encodedMessage = encodeURIComponent(message);
