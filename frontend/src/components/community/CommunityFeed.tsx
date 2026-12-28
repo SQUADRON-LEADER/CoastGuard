@@ -1,3 +1,5 @@
+import Avatar from '../common/Avatar';
+import ReportMedia from '../common/ReportMedia';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -272,11 +274,7 @@ const CommunityFeed: React.FC = () => {
               <div className="p-6 pb-4">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center space-x-3">
-                    <img
-                      src={upload.userAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=100'}
-                      alt={upload.userName}
-                      className="w-12 h-12 rounded-full object-cover border-2 border-gray-200"
-                    />
+                    <Avatar src={upload.userAvatar} name={upload.userName} className="w-12 h-12" />
                     <div>
                       <div className="flex items-center space-x-2">
                         <h3 className="font-bold text-ocean-800">{upload.userName}</h3>
@@ -337,11 +335,7 @@ const CommunityFeed: React.FC = () => {
               {/* Image */}
               {upload.fileUrl && (
                 <div className="px-6 pb-4">
-                  <img
-                    src={upload.fileUrl}
-                    alt={upload.title}
-                    className="w-full h-64 object-cover rounded-xl"
-                  />
+                  <ReportMedia src={upload.fileUrl} type={upload.type} alt={upload.title} className="w-full h-64 object-cover rounded-xl" />
                 </div>
               )}
 
@@ -405,11 +399,7 @@ const CommunityFeed: React.FC = () => {
                   <div className="mt-4 pt-4 border-t border-gray-100 space-y-3">
                     {(upload.comments || []).map((comment, _ci) => (
                       <div key={(comment as any)._id || comment.id || _ci} className="flex items-start space-x-3">
-                        <img
-                          src={comment.userAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                          alt={comment.userName}
-                          className="w-8 h-8 rounded-full object-cover"
-                        />
+                        <Avatar src={comment.userAvatar} name={comment.userName} className="w-8 h-8" />
                         <div className="flex-1">
                           <div className="flex items-center space-x-2 mb-1">
                             <span className="font-medium text-ocean-800">{comment.userName}</span>
@@ -427,11 +417,7 @@ const CommunityFeed: React.FC = () => {
                     
                     {/* Add Comment */}
                     <div className="flex items-center space-x-3 mt-4">
-                      <img
-                        src={user?.avatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                        alt={user?.name || 'You'}
-                        className="w-8 h-8 rounded-full object-cover"
-                      />
+                      <Avatar src={user?.avatar} name={user?.name} className="w-8 h-8" />
                       <div className="flex-1 flex space-x-2">
                         <input
                           type="text"
