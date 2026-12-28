@@ -1,4 +1,6 @@
+import SmartImage, { PLACEHOLDER } from '../common/SmartImage';
 import React, { useEffect, useRef, useState } from 'react';
+import BackgroundVideo from '../common/BackgroundVideo';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Phone, PhoneCall, X, MapPin, Shield, BarChart3, AlertTriangle } from 'lucide-react';
 import { API_BASE_URL } from '../../services/api';
@@ -382,11 +384,7 @@ const LandingPage: React.FC = () => {
         <header id="top" style={{ position: 'relative', minHeight: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           {/* Background video */}
           <div style={{ position: 'absolute', inset: 0 }}>
-            <video
-              src="/bg.mp4"
-              autoPlay loop muted playsInline
-              style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.1)', opacity: 0.9 }}
-            />
+            <BackgroundVideo opacity={0.9} />
           </div>
 
           {/* Floating translucent orbs */}
@@ -458,7 +456,7 @@ const LandingPage: React.FC = () => {
           {/* Panel 01 — full width */}
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 40px', marginBottom: 40 }}>
             <div style={{ position: 'relative', borderRadius: 20, overflow: 'hidden', aspectRatio: '21/9', boxShadow: '0 24px 80px rgba(10,37,64,0.15)' }}>
-              <img className="cg-panel-img" src={PROJECTS[0].img} alt={PROJECTS[0].title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <SmartImage className="cg-panel-img" src={PROJECTS[0].img} alt={PROJECTS[0].title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(6,24,41,0.75), transparent)' }} />
               <div style={{ position: 'absolute', bottom: 0, left: 0, padding: '40px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', width: '100%', boxSizing: 'border-box' }}>
                 <div className="cg-reveal">
@@ -479,7 +477,7 @@ const LandingPage: React.FC = () => {
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 40px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 40, marginBottom: 40 }}>
             {PROJECTS.slice(1).map((p, i) => (
               <div key={p.num} style={{ position: 'relative', borderRadius: 20, overflow: 'hidden', aspectRatio: '4/3', boxShadow: '0 24px 80px rgba(10,37,64,0.15)', marginTop: i === 0 ? -16 : 96 }}>
-                <img className="cg-panel-img" src={p.img} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <SmartImage className="cg-panel-img" src={p.img} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(6,24,41,0.75), transparent)' }} />
                 <div className="cg-reveal" style={{ position: 'absolute', bottom: 0, left: 0, padding: 32 }}>
                   <p style={{ fontSize: '0.75rem', color: '#3B9EFF', fontWeight: 500, marginBottom: 8 }}>{p.num}</p>
@@ -518,7 +516,7 @@ const LandingPage: React.FC = () => {
               {METHOD_CARDS.map((card, i) => (
                 <div key={card.letter} className="cg-reveal" style={{ transitionDelay: `${i * 120}ms` }}>
                   <div style={{ borderRadius: 16, overflow: 'hidden', aspectRatio: '3/2', marginBottom: 24, boxShadow: '0 16px 40px rgba(10,37,64,0.1)' }}>
-                    <img src={card.img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.7s ease', cursor: 'default' }}
+                    <SmartImage src={card.img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.7s ease', cursor: 'default' }}
                       onMouseEnter={e => { (e.target as HTMLImageElement).style.transform = 'scale(1.05)'; }}
                       onMouseLeave={e => { (e.target as HTMLImageElement).style.transform = 'scale(1)'; }} />
                   </div>
@@ -586,7 +584,7 @@ const LandingPage: React.FC = () => {
             transition: 'all 0.3s ease-out',
             boxShadow: '0 24px 60px rgba(0,0,0,0.5)',
           }}>
-            <img ref={previewImgRef} src="" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <img ref={previewImgRef} src={PLACEHOLDER} alt="" onError={e => { if (!e.currentTarget.src.endsWith(PLACEHOLDER)) e.currentTarget.src = PLACEHOLDER; }} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
         </section>
 
