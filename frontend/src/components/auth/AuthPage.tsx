@@ -1,3 +1,4 @@
+import { validateAuth } from '../../lib/authValidation';
 import AuthField from './AuthField';
 import React, { useState } from 'react';
 import BackgroundVideo from '../common/BackgroundVideo';
@@ -166,14 +167,7 @@ const AuthPage: React.FC = () => {
     setIsLoading(true);
     setErrors({});
 
-    const newErrors: Record<string, string> = {};
-    if (!formData.email) newErrors.email = 'Email is required';
-    if (!formData.password) newErrors.password = 'Password is required';
-    if (isRegister) {
-      if (!formData.name) newErrors.name = 'Name is required';
-      if (formData.password.length < 6) newErrors.password = 'Password must be at least 6 characters';
-      if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
-    }
+    const newErrors = validateAuth(formData, isRegister);
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -286,7 +280,7 @@ const AuthPage: React.FC = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <form noValidate onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {isRegister && (
               <>
                 {/* Role selection */}
@@ -375,13 +369,13 @@ const AuthPage: React.FC = () => {
                 </div>
 
                 {/* Name */}
-                <AuthField id="name" label="Full Name" value={formData.name}
+                <AuthField id="name" autoComplete="name" label="Full Name" value={formData.name}
                   onChange={v => setFormData({ ...formData, name: v })}
                   placeholder="Enter your full name" icon={User} error={errors.name}
                 />
 
                 {/* Phone */}
-                <AuthField id="phone" label="Phone (Optional)" type="tel" value={formData.phone}
+                <AuthField id="phone" autoComplete="tel" error={errors.phone} label="Phone (Optional)" type="tel" value={formData.phone}
                   onChange={v => setFormData({ ...formData, phone: v })}
                   placeholder="+91 98765 43210" icon={Phone}
                 />
@@ -389,13 +383,13 @@ const AuthPage: React.FC = () => {
             )}
 
             {/* Email */}
-            <AuthField id="email" label="Email Address" type="email" value={formData.email}
+            <AuthField id="email" autoComplete="email" label="Email Address" type="email" value={formData.email}
               onChange={v => setFormData({ ...formData, email: v })}
               placeholder="your@email.com" icon={Mail} error={errors.email}
             />
 
             {/* Password */}
-            <AuthField id="password" label="Password" type={showPassword ? 'text' : 'password'}
+            <AuthField id="password" autoComplete={isRegister ? 'new-password' : 'current-password'} label="Password" type={showPassword ? 'text' : 'password'}
               value={formData.password}
               onChange={v => setFormData({ ...formData, password: v })}
               placeholder={isRegister ? 'Create a strong password' : 'Enter your password'}
@@ -411,7 +405,7 @@ const AuthPage: React.FC = () => {
 
             {/* Confirm password */}
             {isRegister && (
-              <AuthField id="confirmPassword" label="Confirm Password" type={showPassword ? 'text' : 'password'}
+              <AuthField id="confirmPassword" autoComplete="new-password" label="Confirm Password" type={showPassword ? 'text' : 'password'}
                 value={formData.confirmPassword}
                 onChange={v => setFormData({ ...formData, confirmPassword: v })}
                 placeholder="Repeat your password" icon={Lock} error={errors.confirmPassword}
