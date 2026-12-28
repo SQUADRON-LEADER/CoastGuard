@@ -2124,8 +2124,12 @@ app.post('/api/geofence/check-risk', (req, res) => {
       return res.status(400).json({ success: false, error: 'Latitude and Longitude are required.' });
     }
 
-    const latitude = parseFloat(lat);
-    const longitude = parseFloat(lng);
+    const latitude = Number(lat);
+    const longitude = Number(lng);
+    // NaN would fail every distance test below and be reported as SAFE
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+      return res.status(400).json({ success: false, error: 'Latitude or longitude is out of range.' });
+    }
 
     // Approximate distance calculation to International Maritime Boundary Line (IBL)
     const baseBorderLat = 10.0;
