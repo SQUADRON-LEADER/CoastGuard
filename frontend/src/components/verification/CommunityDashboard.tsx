@@ -1,3 +1,4 @@
+import Avatar from '../common/Avatar';
 import ReportMedia from '../common/ReportMedia';
 import React, { useState, useEffect } from 'react';
 import BackgroundVideo from '../common/BackgroundVideo';
@@ -526,11 +527,7 @@ const CommunityDashboard: React.FC = () => {
                     <span>{upload.location.address.split(',')[0]}</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <img
-                      src={upload.userAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                      alt={upload.userName}
-                      className="w-6 h-6 rounded-full"
-                    />
+                    <Avatar src={upload.userAvatar} name={upload.userName} className="w-6 h-6" />
                     <span>{upload.userName}</span>
                   </div>
                 </div>
@@ -608,11 +605,7 @@ const CommunityDashboard: React.FC = () => {
                     <div className="space-y-3 mb-4">
                       {upload.comments.slice(0, 2).map((comment) => (
                         <div key={comment.id} className="flex items-start space-x-3">
-                          <img
-                            src={comment.userAvatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                            alt={comment.userName}
-                            className="w-8 h-8 rounded-full"
-                          />
+                          <Avatar src={comment.userAvatar} name={comment.userName} className="w-8 h-8" />
                           <div className="flex-1">
                             <div className="flex items-center space-x-2 mb-1">
                               <span className="font-medium text-gray-800 text-sm">{comment.userName}</span>
@@ -625,11 +618,7 @@ const CommunityDashboard: React.FC = () => {
                     </div>
                     
                     <div className="flex items-center space-x-3">
-                      <img
-                        src={user?.avatar || 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?w=50'}
-                        alt={user?.name || 'You'}
-                        className="w-8 h-8 rounded-full"
-                      />
+                      <Avatar src={user?.avatar} name={user?.name} className="w-8 h-8" />
                       <div className="flex-1 flex space-x-2">
                         <input
                           type="text"
