@@ -371,7 +371,6 @@ AUTHORITY_EMAILS=officer1@ndrf.gov.in,officer2@coastguard.gov.in
 
 # JWT
 JWT_SECRET=your_super_secret_jwt_key_here
-JWT_EXPIRES_IN=7d
 ```
 
 > ⚠️ **Never commit `.env` files to version control.** Both `.gitignore` files already exclude them.
@@ -436,67 +435,34 @@ JWT_EXPIRES_IN=7d
 
 ## 📡 API Reference
 
-All endpoints are prefixed with `/api`. Base URL: `https://coastguard-backend.onrender.com`
+All endpoints are prefixed with `/api`. Base URL: `https://coastguard-backend.onrender.com`. Send the token as `Authorization: Bearer <token>`.
 
-### 🔐 Authentication
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `POST` | `/api/auth/register` | ❌ | Register a new user account |
-| `POST` | `/api/auth/login` | ❌ | Authenticate and receive JWT token |
-| `GET` | `/api/auth/me` | ✅ JWT | Get current authenticated user profile |
-| `PUT` | `/api/auth/profile` | ✅ JWT | Update user profile information |
-
-### 🚨 Disaster Reports
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/api/reports` | ✅ JWT | List all disaster reports (paginated, filterable) |
-| `POST` | `/api/reports` | ✅ JWT | Submit a new hazard report with media |
-| `GET` | `/api/reports/:id` | ✅ JWT | Get a single report by ID |
-| `PUT` | `/api/reports/:id/verify` | ✅ Verifier | Approve or reject a report |
-| `GET` | `/api/reports/export/csv` | ✅ JWT | Download verified reports as CSV |
-
-### 🌦️ Weather & Advisories
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/api/weather/advisories` | ✅ JWT | Fetch IMD coastal meteorological bulletins |
-| `GET` | `/api/weather/current` | ✅ JWT | Current conditions for a coastal region |
-
-### 🗺️ Geofence & Maritime
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `POST` | `/api/geofence/check-risk` | ✅ JWT | Evaluate maritime boundary distance and safety risk score |
-| `GET` | `/api/geofence/boundaries` | ✅ JWT | Fetch IMBL boundary coordinate dataset |
-
-### 🏥 Relief & Emergency
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/api/relief-camps` | ✅ JWT | Fetch active coastal shelters and occupancy stats |
-| `POST` | `/api/relief-camps` | ✅ Verifier | Register a new disaster shelter facility |
-| `PUT` | `/api/relief-camps/:id` | ✅ Verifier | Update camp occupancy and resource status |
-| `GET` | `/api/emergency-contacts` | ✅ JWT | Fetch helplines with region and category filter |
-
-### 🔔 Alerts & Notifications
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `POST` | `/api/alerts/trigger` | ✅ Verifier | Trigger Twilio voice call and SMS to authorities |
-| `GET` | `/api/audio-alerts` | ✅ JWT | Fetch multilingual voice broadcast audio payloads |
-| `GET` | `/api/notifications` | ✅ JWT | Get user's notification inbox |
-
-### 👥 Community & Volunteers
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/api/community/feed` | ✅ JWT | Community disaster feed with social interactions |
-| `POST` | `/api/community/upvote/:id` | ✅ JWT | Upvote a community report |
-| `GET` | `/api/volunteers` | ✅ JWT | List registered volunteers by region |
-| `POST` | `/api/volunteers/register` | ✅ JWT | Register as a volunteer with skill tags |
-| `GET` | `/api/leaderboard` | ✅ JWT | Top contributors leaderboard |
+| Endpoint | Access | Description |
+|---|---|---|
+| `POST /auth/register` | Public | Create an account, returns a token |
+| `POST /auth/login` | Public | Sign in, returns a token |
+| `GET /users/:id` | Self, validator or verifier | User profile |
+| `PATCH /users/:id/location` | Self | Save location |
+| `GET /reports` | Public | List reports (`status`, `userId` filters) |
+| `POST /reports` | Signed in | Create a report |
+| `PUT /reports/:id` | Owner, validator or verifier | Edit or review a report |
+| `GET /reports/export/csv` | Public | Download latest 100 reports |
+| `POST /upload` | Signed in | Upload a photo, video or PDF (15 MB) |
+| `GET /analytics` | Public | Report statistics |
+| `GET /leaderboard` | Public | Top contributors |
+| `GET /realtime-disasters` | Public | Live hazard feeds |
+| `GET /ai-disaster-correlation` | Public | AI correlation of feeds |
+| `POST /chat` | Public | Gemini chatbot |
+| `POST /ai-evacuation` | Public | Evacuation advice |
+| `POST /ai-report-email` | Public | Analyse a report and email authorities |
+| `POST /twilio/call` | Public | Start an emergency voice call |
+| `POST /twilio/voice`, `/twilio/gather-disaster`, `/twilio/status` | Twilio signature | Call webhooks |
+| `GET /relief-camps` | Public | Shelters and occupancy |
+| `POST /relief-camps` | Verifier | Add a shelter |
+| `GET /emergency-contacts` | Public | Helplines |
+| `GET /weather/advisories` | Public | Sample coastal advisories |
+| `GET /audio-alerts` | Public | Alert text (en, ta, ml, hi) |
+| `POST /geofence/check-risk` | Public | Distance to the maritime boundary (approximate) |
 
 ---
 
@@ -643,18 +609,9 @@ CoastGuard implements a **3-tier role system** for report quality control:
 
 ## 🌍 Supported Languages
 
-CoastGuard's chatbot and audio alerts support **8 regional Indian languages**:
-
-| Language | Code | Coastal Region |
-|---|---|---|
-| 🇮🇳 Hindi | `hi` | Pan-India |
-| 🇮🇳 English | `en` | Pan-India |
-| 🇮🇳 Tamil | `ta` | Tamil Nadu, Puducherry |
-| 🇮🇳 Malayalam | `ml` | Kerala, Lakshadweep |
-| 🇮🇳 Telugu | `te` | Andhra Pradesh, Telangana |
-| 🇮🇳 Gujarati | `gu` | Gujarat, Daman & Diu |
-| 🇮🇳 Marathi | `mr` | Maharashtra, Goa |
-| 🇮🇳 Bengali | `bn` | West Bengal, Odisha |
+- Interface: English, Hindi, Spanish, French, German, Japanese, Chinese, Arabic
+- Audio alert text: English, Hindi, Tamil, Malayalam
+- The chatbot asks Gemini to reply in the language you write in
 
 ---
 

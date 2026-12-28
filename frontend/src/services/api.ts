@@ -1,15 +1,22 @@
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://coastguard-backend.onrender.com').replace(/\/api\/?$/, '').replace(/\/$/, '');
 export const API_URL = `${API_BASE_URL}/api`;
 
+export const TOKEN_KEY = 'coastguard_token';
+export const authHeader = (): Record<string, string> => {
+  const token = localStorage.getItem(TOKEN_KEY);
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
 export class ApiService {
   static async request(endpoint: string, options: RequestInit = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
     const config: RequestInit = {
+      ...options,
       headers: {
         'Content-Type': 'application/json',
+        ...authHeader(),
         ...options.headers,
       },
-      ...options,
     };
 
     try {

@@ -11,6 +11,8 @@ const axios = require('axios');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
+const jwt = require('jsonwebtoken');
 
 // ── File Upload Setup (multer) ───────────────────────────────────────────────
 const uploadsDir = path.join(__dirname, 'uploads');
@@ -100,6 +102,26 @@ function requireDb(req, res, next) {
   }
   next();
 }
+
+// ── Authentication ───────────────────────────────────────────────────────────
+if (!process.env.JWT_SECRET) console.warn('⚠️  JWT_SECRET not set: sessions end whenever the server restarts');
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
+const signToken = (user) => jwt.sign({ sub: String(user._id) }, JWT_SECRET, { expiresIn: '7d' });
+
+async function requireAuth(req, res, next) {
+  try {
+    const token = (req.get('Authorization') || '').replace(/^Bearer /, '');
+    const { sub } = jwt.verify(token, JWT_SECRET);
+    req.user = await User.findById(sub).select('-password');
+    if (!req.user) throw new Error('unknown user');
+    next();
+  } catch {
+    res.status(401).json({ error: 'Please sign in again.' });
+  }
+}
+
+const isVerifier = (u) => u.role === 'verifier_protector' && u.verificationStatus === 'verified';
+const canReview = (u) => u.role === 'community_validator' || isVerifier(u);
 
 function healthPayload() {
   return {
@@ -225,7 +247,7 @@ app.use('/uploads', express.static(uploadsDir, {
 }));
 
 // POST /api/upload  →  single file upload, returns { url }
-app.post('/api/upload', uploadMiddleware.single('file'), (req, res) => {
+app.post('/api/upload', requireDb, requireAuth, uploadMiddleware.single('file'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   const url = `/uploads/${req.file.filename}`;
   console.log(`📁 File uploaded: ${req.file.filename} (${req.file.size} bytes)`);
@@ -410,6 +432,7 @@ app.post('/api/auth/register', requireDb, async (req, res) => {
     
     res.status(201).json({ 
       user: userResponse, 
+      token: signToken(user),
       message: 'User registered successfully' 
     });
   } catch (error) {
@@ -456,6 +479,7 @@ app.post('/api/auth/login', requireDb, async (req, res) => {
     
     res.json({ 
       user: userResponse, 
+      token: signToken(user),
       message: 'Login successful' 
     });
   } catch (error) {
@@ -464,7 +488,8 @@ app.post('/api/auth/login', requireDb, async (req, res) => {
 });
 
 // Get user by ID (for frontend to fetch user data)
-app.get('/api/users/:id', requireDb, async (req, res) => {
+app.get('/api/users/:id', requireDb, requireAuth, async (req, res) => {
+  if (req.params.id !== req.user.id && !canReview(req.user)) return res.status(403).json({ error: 'Not allowed' });
   try {
     const user = await User.findById(req.params.id).select('-password');
     if (!user) {
@@ -476,28 +501,9 @@ app.get('/api/users/:id', requireDb, async (req, res) => {
   }
 });
 
-// Update user role
-app.patch('/api/users/:id/role', requireDb, async (req, res) => {
-  try {
-    const { role } = req.body;
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      { role },
-      { new: true }
-    ).select('-password');
-    
-    if (!user) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-    
-    res.json({ user });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
 // Update user location
-app.patch('/api/users/:id/location', requireDb, async (req, res) => {
+app.patch('/api/users/:id/location', requireDb, requireAuth, async (req, res) => {
+  if (req.params.id !== req.user.id) return res.status(403).json({ error: 'Not allowed' });
   try {
     const { location } = req.body;
     const user = await User.findByIdAndUpdate(
@@ -546,9 +552,11 @@ app.get('/api/reports', requireDb, async (req, res) => {
   }
 });
 
-app.post('/api/reports', requireDb, async (req, res) => {
+app.post('/api/reports', requireDb, requireAuth, async (req, res) => {
   try {
-    const report = new Report(req.body);
+    // The author and review state come from the server, never from the client
+    const { verificationStatus, verifiedBy, verifiedAt, upvotes, downvotes, views, ...body } = req.body;
+    const report = new Report({ ...body, userId: req.user._id, userName: req.user.name });
     await report.save();
     
     // Update user stats
@@ -562,11 +570,20 @@ app.post('/api/reports', requireDb, async (req, res) => {
   }
 });
 
-app.put('/api/reports/:id', requireDb, async (req, res) => {
+app.put('/api/reports/:id', requireDb, requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
     // Strip immutable fields to prevent MongoDB errors
-    const { _id, id: bodyId, __v, ...updates } = req.body;
+    const { _id, id: bodyId, __v, userId, ...updates } = req.body;
+
+    if (!canReview(req.user)) {
+      const existing = await Report.findById(id).select('userId');
+      if (!existing) return res.status(404).json({ error: 'Report not found' });
+      const editable = ['title', 'description', 'tags'];
+      if (String(existing.userId) !== req.user.id || !Object.keys(updates).every((k) => editable.includes(k))) {
+        return res.status(403).json({ error: 'Only a validator or verifier can change this report' });
+      }
+    }
     
     const report = await Report.findByIdAndUpdate(id, {
       ...updates,
@@ -2232,7 +2249,8 @@ app.get('/api/relief-camps', (req, res) => {
   }
 });
 
-app.post('/api/relief-camps', (req, res) => {
+app.post('/api/relief-camps', requireDb, requireAuth, (req, res) => {
+  if (!isVerifier(req.user)) return res.status(403).json({ error: 'Only verifiers can add relief camps' });
   try {
     const { name, location, district, capacity, foodStatus } = req.body;
     if (!name || !district) {
