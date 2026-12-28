@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ReportsProvider } from './context/ReportsContext';
 import { Toaster } from 'react-hot-toast';
+import PageMeta from './components/layout/PageMeta';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import NotFound from './components/layout/NotFound';
@@ -54,6 +55,10 @@ const AppRoutes: React.FC = () => {
 
   return (
     <div className="min-h-screen relative">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-ocean-800">
+        Skip to content
+      </a>
+      <PageMeta />
       <Header />
       
       {/* Floating Action Buttons */}
@@ -78,6 +83,7 @@ const AppRoutes: React.FC = () => {
         </>
       )}
       
+      <main id="main" tabIndex={-1}>
       <Suspense fallback={<p role="status" className="py-24 text-center text-ocean-700">Loading page…</p>}>
       <Routes>
         <Route 
@@ -228,6 +234,7 @@ const AppRoutes: React.FC = () => {
 
       </Routes>
       </Suspense>
+      </main>
       
       {/* Footer - Always visible */}
       <Footer />
