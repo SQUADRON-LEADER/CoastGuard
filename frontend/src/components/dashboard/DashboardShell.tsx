@@ -1,3 +1,4 @@
+import ReportsStatus from '../common/ReportsStatus';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ROLES } from '../../lib/roles';
@@ -27,6 +28,7 @@ const DashboardShell: React.FC<Props> = ({ role, name, action, stats, children }
         </div>
         {action && <Link to={action.to} className={`inline-flex min-h-12 items-center rounded-xl px-6 font-semibold text-white ${solid}`}>{action.label}</Link>}
       </header>
+      <ReportsStatus />
 
       <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-sand-200 bg-sand-200 sm:grid-cols-4">
         {stats.map(s => (
