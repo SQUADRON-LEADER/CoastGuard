@@ -36,5 +36,9 @@ export const ROLES: Record<UserRole, RoleInfo> = {
   },
 };
 
+/** Mirrors canReview in backend/server.js; the server is what enforces it */
+export const canReview = (user?: { role: UserRole; verificationStatus?: string } | null) =>
+  user?.role === 'community_validator' || (user?.role === 'verifier_protector' && user.verificationStatus === 'verified');
+
 export const ROLE_IDS = Object.keys(ROLES) as UserRole[];
 export const isRole = (value: unknown): value is UserRole => ROLE_IDS.includes(value as UserRole);

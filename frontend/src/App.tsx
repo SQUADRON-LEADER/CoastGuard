@@ -102,22 +102,8 @@ const AppRoutes: React.FC = () => {
             </ProtectedRoute>
           } 
         />
-        <Route 
-          path="/verifier-dashboard" 
-          element={
-            <ProtectedRoute>
-              <VerifierDashboard />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/community-dashboard" 
-          element={
-            <ProtectedRoute>
-              <CommunityDashboard />
-            </ProtectedRoute>
-          } 
-        />
+        <Route path="/verifier-dashboard" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/community-dashboard" element={<Navigate to="/dashboard" replace />} />
         <Route 
           path="/upload" 
           element={
