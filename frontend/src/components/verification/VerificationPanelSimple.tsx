@@ -1,8 +1,8 @@
+import ReportMedia from '../common/ReportMedia';
 import React, { useState } from 'react';
 import { CheckCircle, XCircle, Flag, MessageCircle, MapPin, Clock, User, AlertTriangle, ThumbsUp, ThumbsDown, Eye } from 'lucide-react';
 import { useReports } from '../../context/ReportsContext';
 import { useAuth } from '../../context/AuthContext';
-import { ReportAccuracyDisplay } from '../common/ReportAccuracyDisplay';
 import toast from 'react-hot-toast';
 
 const VerificationPanelSimple: React.FC = () => {
@@ -168,34 +168,12 @@ const VerificationPanelSimple: React.FC = () => {
                         <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5 inline" /> {report.views || 0}</span>
                         <span className="flex items-center gap-1"><MessageCircle className="w-4 h-4 inline" /> {report.comments?.length || 0}</span>
                       </div>
-                      
-                      {/* Accuracy Display for Report Viewing */}
-                      <ReportAccuracyDisplay 
-                        reportId={report.id}
-                        context="view"
-                        reportData={{
-                          hazardType: report.hazardType,
-                          severity: report.severity,
-                          hasLocation: !!report.location,
-                          hasDescription: !!report.description,
-                        }}
-                        showOnClick={true}
-                      />
                     </div>
                     
                     <div>
                       {report.fileUrl && (
                         <div className="mb-3">
-                          <img
-                            src={report.fileUrl}
-                            alt="Report evidence"
-                            className="w-full h-32 object-cover rounded-lg"
-                            onLoad={() => console.log(`Image loaded: ${report.fileUrl}`)}
-                            onError={(e) => {
-                              console.error(`Image failed to load: ${report.fileUrl}`);
-                              e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2Y3ZjdmNyIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE0cHgiIGZpbGw9IiM5OTk5OTkiPkltYWdlIG5vdCBhdmFpbGFibGU8L3RleHQ+PC9zdmc+';
-                            }}
-                          />
+                          <ReportMedia src={report.fileUrl} type={report.type} alt="Report evidence" className="w-full h-32 object-cover rounded-lg" />
                         </div>
                       )}
                       

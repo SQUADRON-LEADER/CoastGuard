@@ -583,6 +583,18 @@ app.put('/api/reports/:id', requireDb, requireAuth, async (req, res) => {
       if (String(existing.userId) !== req.user.id || !Object.keys(updates).every((k) => editable.includes(k))) {
         return res.status(403).json({ error: 'Only a validator or verifier can change this report' });
       }
+    } else if ('verificationStatus' in updates) {
+      const existing = await Report.findById(id).select('userId');
+      if (!existing) return res.status(404).json({ error: 'Report not found' });
+      if (String(existing.userId) === req.user.id) {
+        return res.status(403).json({ error: 'Someone else has to review your own report' });
+      }
+      // Who reviewed it, and when, comes from the session
+      updates.verifiedBy = req.user.name;
+      updates.verifiedAt = new Date();
+    } else {
+      delete updates.verifiedBy;
+      delete updates.verifiedAt;
     }
     
     const report = await Report.findByIdAndUpdate(id, {
