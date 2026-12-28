@@ -1,3 +1,4 @@
+import { isRole } from '../../lib/roles';
 import LanguageField from './LanguageField';
 import { useTranslation } from 'react-i18next';
 import RolePicker from './RolePicker';
@@ -5,7 +6,7 @@ import AuthLayout from './AuthLayout';
 import { validateAuth } from '../../lib/authValidation';
 import AuthField from './AuthField';
 import React, { useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
   Mail,
@@ -20,11 +21,12 @@ import { UserRole, Language } from '../../types';
 
 const AuthPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const { login, register } = useAuth();
+  const { login, register, isAuthenticated } = useAuth();
   const { i18n } = useTranslation();
 
   const isRegister = searchParams.get('mode') === 'register';
-  const defaultRole = (searchParams.get('role') as UserRole) || 'community_user';
+  const roleParam = searchParams.get('role');
+  const defaultRole: UserRole = isRole(roleParam) ? roleParam : 'community_user';
 
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -60,6 +62,9 @@ const AuthPage: React.FC = () => {
       setIsLoading(false);
     }
   };
+
+  // Also covers the moment sign-in succeeds
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
 
   return (
     <AuthLayout

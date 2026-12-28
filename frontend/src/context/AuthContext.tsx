@@ -3,7 +3,6 @@ import { User, AuthState, UserRole } from '../types';
 import { isAxiosError } from 'axios';
 import { api } from '../lib/mongodb';
 import { TOKEN_KEY } from '../services/api';
-import { useNavigate } from 'react-router-dom';
 
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<void>;
@@ -28,7 +27,6 @@ const serverMessage = (error: unknown) =>
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const navigate = useNavigate();
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
     isAuthenticated: false,
@@ -97,15 +95,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isLoading: false,
       });
 
-      // Redirect based on role to ensure dashboard loads
-      if (user.role === 'verifier_protector') {
-        navigate('/verifier-dashboard', { replace: true });
-      } else if (user.role === 'community_validator') {
-        navigate('/community-dashboard', { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
-
     } catch (error) {
       throw new Error(serverMessage(error));
     }
@@ -132,15 +121,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isAuthenticated: true,
         isLoading: false,
       });
-
-      // Redirect after registration
-      if (user.role === 'verifier_protector') {
-        navigate('/verifier-dashboard', { replace: true });
-      } else if (user.role === 'community_validator') {
-        navigate('/community-dashboard', { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
 
     } catch (error) {
       throw new Error(serverMessage(error));
