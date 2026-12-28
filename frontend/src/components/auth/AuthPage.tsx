@@ -1,3 +1,4 @@
+import RolePicker from './RolePicker';
 import AuthLayout from './AuthLayout';
 import { validateAuth } from '../../lib/authValidation';
 import AuthField from './AuthField';
@@ -9,44 +10,11 @@ import {
   Lock,
   User,
   Phone,
-  Users,
-  Shield,
   Eye,
   EyeOff,
-  CheckCircle,
   AlertCircle,
 } from 'lucide-react';
 import { UserRole, Language } from '../../types';
-
-const ROLE_OPTIONS = [
-  {
-    value: 'community_user',
-    label: 'Community User',
-    icon: Users,
-    accentColor: '#3B9EFF',
-    bgColor: 'rgba(59,158,255,0.1)',
-    description: 'Report hazards, upload media, participate in discussions',
-    privileges: ['Submit hazard reports', 'Upload photos/videos', 'Vote on community posts', 'Receive safety alerts'],
-  },
-  {
-    value: 'community_validator',
-    label: 'Community Validator',
-    icon: CheckCircle,
-    accentColor: '#059669',
-    bgColor: 'rgba(5,150,105,0.1)',
-    description: 'Validate community reports, earn points, collaborative verification',
-    privileges: ['Validate community reports', 'Star rating system', 'Discussion forums', 'Community ranking'],
-  },
-  {
-    value: 'verifier_protector',
-    label: 'Verifier / Protector',
-    icon: Shield,
-    accentColor: '#FF5A5F',
-    bgColor: 'rgba(255,90,95,0.1)',
-    description: 'Verify reports, guide emergency responses, access analytics',
-    privileges: ['Verify user reports', 'Emergency response tools', 'Advanced analytics', 'Priority notifications'],
-  },
-];
 
 const LANGUAGE_OPTIONS = [
   { value: 'en', label: 'English', code: 'EN' },
@@ -117,63 +85,7 @@ const AuthPage: React.FC = () => {
           <form noValidate onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {isRegister && (
               <>
-                {/* Role selection */}
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#0A2540', marginBottom: '10px', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                    Choose Your Role
-                  </label>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    {ROLE_OPTIONS.map(role => (
-                      <label
-                        key={role.value}
-                        style={{
-                          display: 'flex', alignItems: 'flex-start', gap: '14px',
-                          padding: '14px 16px', borderRadius: '14px', cursor: 'pointer',
-                          border: `2px solid ${formData.role === role.value ? role.accentColor : 'rgba(10,37,64,0.1)'}`,
-                          background: formData.role === role.value ? role.bgColor : '#F8FAFD',
-                          boxShadow: formData.role === role.value ? `0 0 0 3px ${role.accentColor}22` : 'none',
-                          transition: 'all 0.2s',
-                        }}
-                      >
-                        <input
-                          type="radio"
-                          name="role"
-                          value={role.value}
-                          checked={formData.role === role.value}
-                          onChange={e => setFormData({ ...formData, role: e.target.value as UserRole })}
-                          style={{ position: 'absolute', opacity: 0, pointerEvents: 'none' }}
-                        />
-                        <div style={{
-                          width: 36, height: 36, borderRadius: '10px', flexShrink: 0,
-                          background: role.accentColor,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          boxShadow: `0 4px 12px ${role.accentColor}44`,
-                        }}>
-                          <role.icon size={18} color="white" />
-                        </div>
-                        <div style={{ flex: 1 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                            <p style={{ fontWeight: 600, color: '#061829', fontSize: '0.875rem', margin: 0 }}>{role.label}</p>
-                            {formData.role === role.value && (
-                              <div style={{ width: 18, height: 18, borderRadius: '50%', background: role.accentColor, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                <CheckCircle size={12} color="white" />
-                              </div>
-                            )}
-                          </div>
-                          <p style={{ color: '#8D9AB0', fontSize: '0.75rem', margin: '0 0 8px' }}>{role.description}</p>
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                            {role.privileges.map((p, idx) => (
-                              <span key={idx} style={{
-                                fontSize: '0.65rem', padding: '2px 8px', borderRadius: '99px',
-                                background: `${role.accentColor}18`, color: role.accentColor, fontWeight: 500,
-                              }}>{p}</span>
-                            ))}
-                          </div>
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-                </div>
+                <RolePicker value={formData.role} onChange={role => setFormData({ ...formData, role })} />
 
                 {/* Language */}
                 <div>
