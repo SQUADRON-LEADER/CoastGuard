@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import BackgroundVideo from '../common/BackgroundVideo';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Users, 
@@ -278,23 +279,7 @@ const CommunityDashboard: React.FC = () => {
   return (
     <div className="dashboard-bg" style={{ padding: '24px 24px 48px', minHeight: '100vh', position: 'relative' }}>
       {/* Background Video */}
-      <video
-        src="/bg.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-        style={{
-          position: 'fixed',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          opacity: 0.15,
-          zIndex: 0,
-          pointerEvents: 'none',
-        }}
-      />
+      <BackgroundVideo opacity={0.15} />
       <div style={{ maxWidth: 1280, margin: '0 auto', position: 'relative', zIndex: 10 }}>
         {/* ── HERO BAR ── */}
         <motion.div
