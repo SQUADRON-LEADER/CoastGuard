@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Compass, ShieldCheck, AlertTriangle, Anchor, Navigation, Crosshair, MapPin } from 'lucide-react';
+import { Compass, ShieldCheck, Anchor, Crosshair } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 interface SafeZoneInfo {

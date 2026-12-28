@@ -3,15 +3,11 @@ import { motion } from 'framer-motion';
 import { 
   Trophy, 
   Medal, 
-  Star, 
   TrendingUp, 
   TrendingDown, 
   Minus,
   Crown,
-  Award,
-  Target,
-  Zap
-} from 'lucide-react';
+  Award} from 'lucide-react';
 import { LeaderboardEntry, Badge } from '../../types';
 import { formatPoints } from '../../lib/utils';
 

@@ -247,7 +247,6 @@ const InteractiveMap: React.FC = () => {
       // If API fails, still show seed data
       setEvents(INDIA_DISASTER_SEED);
       setLastUpdated(new Date().toISOString());
-      const message = err instanceof Error ? err.message : 'Showing offline disaster zones';
       setError(null); // Don't show error if we have seed data
     } finally {
       setLoading(false);

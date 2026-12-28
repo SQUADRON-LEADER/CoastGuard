@@ -279,7 +279,10 @@ export const YearlyAnalyticsCharts: React.FC<YearlyAnalyticsChartsProps> = ({
                   cy="50%"
                   outerRadius={100}
                   dataKey="value"
-                  label={({ name, percentage }) => `${name}: ${percentage}%`}
+                  label={(props) => {
+                      const { name, percentage } = props as unknown as { name: string; percentage: number };
+                      return `${name}: ${percentage}%`;
+                    }}
                 >
                   {hazardTypeData?.map((_, index: number) => (
                     <Cell key={`cell-${index}`} fill={pieColors[index % pieColors.length]} />

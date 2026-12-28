@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PhoneCall, ShieldAlert, Send, MapPin, Copy, Check, LifeBuoy, AlertTriangle, Waves } from 'lucide-react';
+import { PhoneCall, ShieldAlert, Send, MapPin, Copy, Check, LifeBuoy } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 interface ContactItem {

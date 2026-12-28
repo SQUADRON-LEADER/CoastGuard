@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
-  Anchor,
   Mail,
   Lock,
   User,
@@ -14,10 +13,10 @@ import {
   CheckCircle,
   AlertCircle,
   ArrowRight,
-  Waves,
   Activity,
   MapPin,
   Zap,
+  type LucideIcon,
 } from 'lucide-react';
 import { UserRole, Language } from '../../types';
 
@@ -201,7 +200,7 @@ const AuthPage: React.FC = () => {
     id, label, type = 'text', value, onChange, placeholder, icon: Icon, error, rightEl,
   }: {
     id: string; label: string; type?: string; value: string;
-    onChange: (v: string) => void; placeholder: string; icon: React.FC<{ size?: number; style?: React.CSSProperties }>;
+    onChange: (v: string) => void; placeholder: string; icon: LucideIcon;
     error?: string; rightEl?: React.ReactNode;
   }) => (
     <div>

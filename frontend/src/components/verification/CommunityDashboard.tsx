@@ -9,19 +9,12 @@ import {
   Award,
   CheckCircle,
   XCircle,
-  Clock,
   MapPin,
   Eye,
   Heart,
   Share2,
   Flag,
-  Filter,
-  Search,
-  TrendingUp,
-  Activity,
-  Target,
-  Zap
-} from 'lucide-react';
+  Search} from 'lucide-react';
 import { Upload, Comment } from '../../types';
 import { formatTimeAgo, getHazardIcon } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';

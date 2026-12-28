@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import {
   CheckCircle, AlertTriangle, Users, TrendingUp, Clock, MapPin,
-  BarChart3, Map, Globe, Shield, ArrowUpRight, Zap, Activity,
+  BarChart3, Map, Globe, Shield, ArrowUpRight, Zap,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useReports } from '../../context/ReportsContext';
@@ -240,7 +240,7 @@ const VerifierDashboard: React.FC = () => {
               <h3 style={{ fontWeight: 700, fontSize: '0.95rem', color: '#061829', margin: 0 }}>Urgent Verification</h3>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {urgentReports.length > 0 ? urgentReports.map((report, idx) => {
+              {urgentReports.length > 0 ? urgentReports.map((report) => {
                 const sev = severityConfig[report?.severity || 'moderate'] || severityConfig.moderate;
                 return (
                   <div key={report.id} style={{
@@ -301,7 +301,7 @@ const VerifierDashboard: React.FC = () => {
               <h3 style={{ fontWeight: 700, fontSize: '0.95rem', color: '#061829', margin: 0 }}>Top Community Issues</h3>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {topUpvotedReports.map((report, idx) => {
+              {topUpvotedReports.map((report) => {
                 const status = statusColors[report?.verificationStatus || 'pending'] || statusColors.pending;
                 return (
                   <div key={report.id} style={{

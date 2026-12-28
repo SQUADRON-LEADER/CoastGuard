@@ -5,7 +5,9 @@ import { ApiService } from '../services/api';
 
 interface ReportsContextType {
   reports: Upload[];
-  addReport: (report: Upload) => void;
+  addReport: (report: Omit<Upload, 'id'>) => void;
+  getReportsByStatus: (status: string) => Upload[];
+  getReportsByUser: (userId: string) => Upload[];
   updateReport: (id: string, updates: Partial<Upload>) => void;
   deleteReport: (id: string) => void;
   refreshReports: () => Promise<void>;
@@ -75,7 +77,7 @@ export const ReportsProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const addReport = async (report: Upload) => {
+  const addReport = async (report: Omit<Upload, 'id'>) => {
     try {
       if (!report.userId) {
         throw new Error('User not authenticated. Please log in and try again.');

@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, Send, X, Bot, User, Globe, Mic, MicOff, Volume2, VolumeX, HandPlatter as Translate, Upload, MapPin, Phone, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { MessageCircle, Send, X, Bot, Globe, Mic, MicOff, Volume2, VolumeX, HandPlatter as Translate } from 'lucide-react';
 import { ChatMessage, Language, QuickAction } from '../../types';
-import { formatTimeAgo, translateText, detectLanguage } from '../../lib/utils';
+import { formatTimeAgo, detectLanguage } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { API_BASE_URL } from '../../services/api';
 
@@ -71,7 +71,7 @@ const MultilingualChatbot: React.FC<MultilingualChatbotProps> = ({ isOpen, onTog
       ta: `வணக்கம் ${user?.name}! நான் உங்கள் பல்மொழி CoastGuard உதவியாளர். நான் உங்களுக்கு உதவ முடியும்:\n\n• ஆபத்து அறிக்கைகளை பதிவேற்றுதல்\n• அவசர வழிகாட்டுதல்\n• தளம் வழிசெலுத்தல்\n• பாதுகாவலர்களுடன் இணைத்தல்\n\nஇன்று நான் உங்களுக்கு எப்படி உதவ முடியும்?`,
     };
     
-    return messages[currentLanguage] || messages.en;
+    return messages[currentLanguage as keyof typeof messages] || messages.en;
   };
 
   const scrollToBottom = () => {
@@ -201,7 +201,7 @@ const MultilingualChatbot: React.FC<MultilingualChatbotProps> = ({ isOpen, onTog
       id: Date.now().toString(),
       senderId: 'bot',
       senderName: 'CoastGuard Assistant',
-      content: await translateResponse(response, currentLanguage),
+      content: response,
       timestamp: new Date(),
       type: 'quick_action',
       language: currentLanguage,

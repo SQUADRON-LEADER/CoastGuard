@@ -11,23 +11,14 @@ import {
   Download,
   RefreshCw,
   Eye,
-  MessageSquare,
-  Users,
-  BarChart3,
-  Calendar,
   MapPin,
-  FileText,
   ChevronDown,
   ChevronUp,
   MoreHorizontal,
-  Bell,
-  Zap,
   Shield,
-  TrendingUp,
-  Activity
-} from 'lucide-react';
+  TrendingUp} from 'lucide-react';
 import { Upload, VerificationStatus, HazardType, SeverityLevel } from '../../types';
-import { formatTimeAgo, getSeverityColor, getStatusColor } from '../../lib/utils';
+import { formatTimeAgo, getStatusColor } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { useReports } from '../../context/ReportsContext';
 import toast from 'react-hot-toast';
@@ -44,7 +35,7 @@ interface VerificationFilters {
 const VerifierDashboard: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { reports, updateReport } = useReports();
+  const { reports } = useReports();
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [filteredUploads, setFilteredUploads] = useState<Upload[]>([]);
   const [selectedUploads, setSelectedUploads] = useState<string[]>([]);

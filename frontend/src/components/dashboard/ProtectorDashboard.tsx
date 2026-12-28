@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle, AlertTriangle, Users, TrendingUp, Clock, MapPin, BarChart3, Map, Globe } from 'lucide-react';
+import { CheckCircle, AlertTriangle, TrendingUp, Clock, MapPin, BarChart3, Map, Globe } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import QuickActions from './QuickActions';
 import { formatTimeAgo } from '../../lib/utils';

@@ -8,9 +8,6 @@ import {
   Star, 
   TrendingUp,
   Clock,
-  Eye,
-  EyeOff,
-  Filter,
   Trash2,
   ExternalLink
 } from 'lucide-react';

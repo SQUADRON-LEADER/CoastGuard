@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Volume2, VolumeX, Play, Square, Languages, Radio, AlertOctagon } from 'lucide-react';
+import { Play, Square, Languages, Radio, AlertOctagon } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 interface LanguageOption {

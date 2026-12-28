@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserCheck, ShieldCheck, HeartHandshake, Award, Clock, MapPin, CheckCircle, PlusCircle } from 'lucide-react';
+import { UserCheck, HeartHandshake, Award, MapPin, PlusCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 interface VolunteerTask {

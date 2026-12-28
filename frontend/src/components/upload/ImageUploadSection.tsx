@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Upload, X, Image, MapPin, Clock, FileText, Zap, AlertTriangle } from 'lucide-react';
+import { Upload, X, Image, MapPin, Clock, FileText, Zap } from 'lucide-react';
 import { extractMetadata, analyzeImageWithAI } from '../../lib/utils';
 
 interface FileWithMetadata extends File {
@@ -14,15 +14,13 @@ interface ImageUploadSectionProps {
   onFilesChange: (files: FileWithMetadata[]) => void;
   onMetadataExtracted: (fileId: string, metadata: any) => void;
   onAIAnalysis: (fileId: string, analysis: any) => void;
-  onHazardSuggestion: (suggestion: string) => void;
 }
 
 export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
   files,
   onFilesChange,
   onMetadataExtracted,
-  onAIAnalysis,
-  onHazardSuggestion
+  onAIAnalysis
 }) => {
   const [dragActive, setDragActive] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -41,13 +39,8 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
         onMetadataExtracted(id, metadata);
         
         // Perform AI analysis
-        const aiAnalysis = await analyzeImageWithAI(file);
+        const aiAnalysis = await analyzeImageWithAI();
         onAIAnalysis(id, aiAnalysis);
-        
-        // Suggest hazard type based on AI analysis
-        if (aiAnalysis.hazardType) {
-          onHazardSuggestion(aiAnalysis.hazardType);
-        }
         
         return Object.assign(file, {
           id,
@@ -60,7 +53,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
     
     onFilesChange([...files, ...processedFiles]);
     setUploading(false);
-  }, [files, onFilesChange, onMetadataExtracted, onAIAnalysis, onHazardSuggestion]);
+  }, [files, onFilesChange, onMetadataExtracted, onAIAnalysis]);
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault();
