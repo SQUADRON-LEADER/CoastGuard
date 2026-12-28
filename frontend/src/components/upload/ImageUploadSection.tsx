@@ -1,26 +1,23 @@
 import React, { useCallback, useState } from 'react';
-import { Upload, X, Image, MapPin, Clock, FileText, Zap } from 'lucide-react';
-import { extractMetadata, analyzeImageWithAI } from '../../lib/utils';
+import { Upload, X, Image, MapPin, Clock, FileText } from 'lucide-react';
+import { extractMetadata } from '../../lib/utils';
 
 interface FileWithMetadata extends File {
   id: string;
   preview: string;
   metadata?: any;
-  aiAnalysis?: any;
 }
 
 interface ImageUploadSectionProps {
   files: FileWithMetadata[];
   onFilesChange: (files: FileWithMetadata[]) => void;
   onMetadataExtracted: (fileId: string, metadata: any) => void;
-  onAIAnalysis: (fileId: string, analysis: any) => void;
 }
 
 export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
   files,
   onFilesChange,
-  onMetadataExtracted,
-  onAIAnalysis
+  onMetadataExtracted
 }) => {
   const [dragActive, setDragActive] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -37,23 +34,18 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
         // Extract metadata
         const metadata = await extractMetadata(file);
         onMetadataExtracted(id, metadata);
-        
-        // Perform AI analysis
-        const aiAnalysis = await analyzeImageWithAI();
-        onAIAnalysis(id, aiAnalysis);
-        
+                
         return Object.assign(file, {
           id,
           preview,
-          metadata,
-          aiAnalysis
+          metadata
         });
       })
     );
     
     onFilesChange([...files, ...processedFiles]);
     setUploading(false);
-  }, [files, onFilesChange, onMetadataExtracted, onAIAnalysis]);
+  }, [files, onFilesChange, onMetadataExtracted]);
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -172,20 +164,6 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                   <span>{(file.size / 1024 / 1024).toFixed(1)} MB</span>
                   <span>{file.type}</span>
                 </div>
-
-                {/* AI Analysis */}
-                {file.aiAnalysis && (
-                  <div className="space-y-1">
-                    <div className="flex items-center space-x-1">
-                      <Zap className="h-3 w-3 text-yellow-500" />
-                      <span className="text-xs font-medium text-gray-700">AI Analysis</span>
-                    </div>
-                    <div className="text-xs text-gray-600">
-                      <div>Hazard: {file.aiAnalysis.hazardType || 'Unknown'}</div>
-                      <div>Confidence: {file.aiAnalysis.confidence || 0}%</div>
-                    </div>
-                  </div>
-                )}
 
                 {/* Metadata */}
                 {file.metadata && (

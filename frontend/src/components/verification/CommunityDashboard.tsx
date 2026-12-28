@@ -18,7 +18,6 @@ import { Upload, Comment } from '../../types';
 import { formatTimeAgo } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { useReports } from '../../context/ReportsContext';
-import { ReportAccuracyDisplay } from '../common/ReportAccuracyDisplay';
 import toast from 'react-hot-toast';
 
 const CommunityDashboard: React.FC = () => {
@@ -336,19 +335,6 @@ const CommunityDashboard: React.FC = () => {
                 </div>
                 
                 <p className="text-ocean-500 text-sm mb-4 line-clamp-3">{upload.description}</p>
-
-                {/* AI Accuracy Analysis */}
-                <ReportAccuracyDisplay 
-                  reportId={upload.id}
-                  context="view"
-                  reportData={{
-                    hazardType: upload.hazardType,
-                    severity: upload.severity,
-                    hasLocation: !!upload.location,
-                    hasDescription: !!upload.description,
-                  }}
-                  showOnClick={true}
-                />
 
                 {/* Hazard Info */}
                 {upload.hazardType && (

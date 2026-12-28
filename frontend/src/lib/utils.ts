@@ -210,24 +210,6 @@ export function extractMetadata(file: File): Promise<any> {
   });
 }
 
-export function analyzeImageWithAI(): Promise<{
-  confidence: number;
-  detectedHazards: HazardType[];
-  urgencyScore: number;
-  keywords: string[];
-}> {
-  // Mock AI analysis
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        confidence: 0.85 + Math.random() * 0.15,
-        detectedHazards: ['high_waves', 'coastal_flooding'],
-        urgencyScore: Math.floor(Math.random() * 40) + 60,
-        keywords: ['waves', 'flooding', 'coastal', 'emergency'],
-      });
-    }, 1500);
-  });
-}
 
 export function calculateLeaderboardRank(points: number, allUsers: User[]): number {
   const sortedUsers = allUsers.sort((a, b) => b.points - a.points);

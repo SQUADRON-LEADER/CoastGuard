@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { CheckCircle, XCircle, Flag, MessageCircle, MapPin, Clock, User, AlertTriangle, ThumbsUp, ThumbsDown, Eye } from 'lucide-react';
 import { useReports } from '../../context/ReportsContext';
 import { useAuth } from '../../context/AuthContext';
-import { ReportAccuracyDisplay } from '../common/ReportAccuracyDisplay';
 import toast from 'react-hot-toast';
 
 const VerificationPanelSimple: React.FC = () => {
@@ -169,19 +168,6 @@ const VerificationPanelSimple: React.FC = () => {
                         <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5 inline" /> {report.views || 0}</span>
                         <span className="flex items-center gap-1"><MessageCircle className="w-4 h-4 inline" /> {report.comments?.length || 0}</span>
                       </div>
-                      
-                      {/* Accuracy Display for Report Viewing */}
-                      <ReportAccuracyDisplay 
-                        reportId={report.id}
-                        context="view"
-                        reportData={{
-                          hazardType: report.hazardType,
-                          severity: report.severity,
-                          hasLocation: !!report.location,
-                          hasDescription: !!report.description,
-                        }}
-                        showOnClick={true}
-                      />
                     </div>
                     
                     <div>
