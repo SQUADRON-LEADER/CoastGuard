@@ -1,8 +1,8 @@
+import AuthLayout from './AuthLayout';
 import { validateAuth } from '../../lib/authValidation';
 import AuthField from './AuthField';
 import React, { useState } from 'react';
-import BackgroundVideo from '../common/BackgroundVideo';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
   Mail,
@@ -15,26 +15,8 @@ import {
   EyeOff,
   CheckCircle,
   AlertCircle,
-  ArrowRight,
-  Activity,
-  MapPin,
 } from 'lucide-react';
 import { UserRole, Language } from '../../types';
-
-/* ── Floating orbs for left panel ───────────────────────────────── */
-const ORB_CONFIGS = [
-  { w: 280, h: 280, top: '-80px', left: '-60px', opacity: 0.12 },
-  { w: 200, h: 200, top: '38%', right: '-50px', opacity: 0.1 },
-  { w: 140, h: 140, bottom: '12%', left: '30%', opacity: 0.14 },
-  { w: 80,  h: 80,  top: '22%', left: '55%', opacity: 0.18 },
-];
-
-const LEFT_POINTS = [
-  { icon: Activity, title: 'Report', text: 'Send a photo or video with your location' },
-  { icon: CheckCircle, title: 'Check', text: 'Validators and verifiers review reports' },
-  { icon: MapPin, title: 'Locate', text: 'See hazards and relief camps' },
-  { icon: Phone, title: 'In danger now?', text: 'Call 112, or the Coast Guard on 1554' },
-];
 
 const ROLE_OPTIONS = [
   {
@@ -78,71 +60,8 @@ const LANGUAGE_OPTIONS = [
   { value: 'bn', label: 'বাংলা', code: 'BN' },
 ];
 
-/* ─── Inline styles ──────────────────────────────────────────────── */
-const S = {
-  page: {
-    minHeight: '100vh',
-    display: 'flex',
-    fontFamily: "'Inter', sans-serif",
-    background: '#F5F7FA',
-  } as React.CSSProperties,
-
-  left: {
-    width: '45%',
-    background: 'linear-gradient(160deg, #061829 0%, #0A2540 40%, #0D47A1 75%, #0891B2 100%)',
-    padding: '52px 48px',
-    position: 'relative',
-    overflow: 'hidden',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-  } as React.CSSProperties,
-
-  leftGlow: {
-    position: 'absolute',
-    inset: 0,
-    background: `
-      radial-gradient(ellipse at 15% 25%, rgba(59,158,255,0.22) 0%, transparent 55%),
-      radial-gradient(ellipse at 85% 75%, rgba(8,145,178,0.18) 0%, transparent 50%)
-    `,
-    pointerEvents: 'none',
-  } as React.CSSProperties,
-
-  leftGrid: {
-    position: 'absolute',
-    inset: 0,
-    backgroundImage: `
-      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)
-    `,
-    backgroundSize: '32px 32px',
-    pointerEvents: 'none',
-  } as React.CSSProperties,
-
-  right: {
-    flex: 1,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '40px 24px',
-    overflowY: 'auto',
-  } as React.CSSProperties,
-
-  formCard: {
-    width: '100%',
-    maxWidth: '500px',
-    background: 'rgba(255,255,255,0.95)',
-    backdropFilter: 'blur(20px)',
-    border: '1px solid rgba(255,255,255,0.8)',
-    borderRadius: '24px',
-    padding: '40px',
-    boxShadow: '0 1px 3px rgba(10,37,64,0.06), 0 12px 40px rgba(10,37,64,0.10), inset 0 1px 0 rgba(255,255,255,0.9)',
-  } as React.CSSProperties,
-};
-
 const AuthPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const { login, register } = useAuth();
 
   const isRegister = searchParams.get('mode') === 'register';
@@ -184,92 +103,14 @@ const AuthPage: React.FC = () => {
   };
 
   return (
-    <div style={{ ...S.page, flexDirection: 'row' }}>
-      {/* Background Video */}
-      <BackgroundVideo opacity={0.12} />
-      {/* ── LEFT PANEL ─────────────────────────────────────────── */}
-      <div style={S.left} className="hidden lg:flex">
-        {/* Background layers */}
-        <div style={S.leftGlow} />
-        <div style={S.leftGrid} />
-
-        {/* Floating orbs */}
-        {ORB_CONFIGS.map((orb, i) => (
-          <div key={i} style={{
-            position: 'absolute',
-            width: orb.w, height: orb.h,
-            top: orb.top, left: (orb as any).left, right: (orb as any).right,
-            bottom: (orb as any).bottom,
-            borderRadius: '50%',
-            border: `1px solid rgba(255,255,255,${orb.opacity * 1.5})`,
-            background: `radial-gradient(circle, rgba(255,255,255,${orb.opacity * 0.5}), transparent 70%)`,
-            backdropFilter: 'blur(2px)',
-          }} />
-        ))}
-
-        {/* Top branding */}
-        <div style={{ position: 'relative', zIndex: 10 }}>
-          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', textDecoration: 'none', marginBottom: '64px' }}>
-            <img src="/logo.png" alt="CoastGuard Logo" style={{ height: 42, width: 42, borderRadius: '50%', objectFit: 'cover' }} />
-            <div>
-              <p style={{ color: 'white', fontWeight: 700, fontSize: '1.1rem', margin: 0, letterSpacing: '-0.02em' }}>CoastGuard</p>
-              <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.7rem', margin: 0 }}>Coastal Intelligence Platform</p>
-            </div>
-          </Link>
-
-          <h2 style={{ color: 'white', fontSize: 'clamp(1.8rem, 3vw, 2.8rem)', fontWeight: 300, letterSpacing: '-0.04em', lineHeight: 1.1, margin: '0 0 16px' }}>
-            Protecting{' '}<br />
-            <em style={{ fontStyle: 'italic', fontWeight: 400, color: '#3B9EFF' }}>every coastline,</em><br />
-            together.
-          </h2>
-          <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.9rem', lineHeight: 1.7, maxWidth: 320 }}>
-            Community-powered coastal disaster intelligence. Report, verify, and respond to hazards in real time.
-          </p>
-        </div>
-
-        {/* What you can do */}
-        <ul style={{ position: 'relative', zIndex: 10, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', listStyle: 'none', padding: 0, margin: 0 }}>
-          {LEFT_POINTS.map((point) => (
-            <li key={point.title} style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <point.icon size={16} color="rgba(255,255,255,0.7)" style={{ marginBottom: '8px' }} />
-              <p style={{ color: 'white', fontWeight: 700, fontSize: '0.9rem', margin: '0 0 4px' }}>{point.title}</p>
-              <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '0.75rem', margin: 0, lineHeight: 1.5 }}>{point.text}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* ── RIGHT PANEL ────────────────────────────────────────── */}
-      <div style={S.right}>
-        <div style={S.formCard}>
-          {/* Mobile logo */}
-          <div className="lg:hidden" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
-            <img src="/logo.png" alt="CoastGuard Logo" style={{ height: 36, width: 36, borderRadius: '50%', objectFit: 'cover' }} />
-            <span style={{ fontWeight: 700, fontSize: '1rem', color: '#0A2540' }}>CoastGuard</span>
-          </div>
-
-          {/* Header */}
-          <div style={{ marginBottom: '28px' }}>
-            <h1 style={{ fontSize: '1.6rem', fontWeight: 700, color: '#061829', margin: '0 0 6px', letterSpacing: '-0.03em' }}>
-              {isRegister ? 'Create your account' : 'Welcome back'}
-            </h1>
-            <p style={{ color: '#8D9AB0', fontSize: '0.875rem', margin: 0 }}>
-              {isRegister
-                ? 'Join the mission to protect our coastlines'
-                : 'Sign in to continue your coastal protection work'}
-            </p>
-          </div>
-
+    <AuthLayout
+      title={isRegister ? 'Create your account' : 'Sign in'}
+      subtitle={isRegister ? 'Choose how you will help, then add your details.' : 'Use the email and password you registered with.'}
+    >
           {/* General error */}
           {errors.general && (
-            <div role="alert" style={{
-              marginBottom: '20px', padding: '12px 16px',
-              background: 'rgba(255,90,95,0.06)', border: '1px solid rgba(255,90,95,0.2)',
-              borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '8px',
-              color: '#C2363B', fontSize: '0.875rem',
-            }}>
-              <AlertCircle size={16} />
-              <span>{errors.general}</span>
+            <div role="alert" className="mb-5 flex items-center gap-2 rounded-xl border border-coral-200 bg-coral-50 px-4 py-3 text-sm text-coral-800">
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />{errors.general}
             </div>
           )}
 
@@ -405,63 +246,18 @@ const AuthPage: React.FC = () => {
               />
             )}
 
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={isLoading}
-              style={{
-                width: '100%', padding: '14px',
-                background: isLoading ? 'rgba(10,37,64,0.4)' : 'linear-gradient(135deg, #0A2540 0%, #1565C0 100%)',
-                border: 'none', borderRadius: '14px', cursor: isLoading ? 'not-allowed' : 'pointer',
-                color: 'white', fontSize: '0.9375rem', fontWeight: 600, letterSpacing: '-0.01em',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                boxShadow: isLoading ? 'none' : '0 4px 20px rgba(10,37,64,0.3)',
-                transition: 'all 0.2s',
-              }}
-            >
-              {isLoading ? (
-                <>
-                  <div style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-                  <span>Please wait…</span>
-                </>
-              ) : (
-                <>
-                  <span>{isRegister ? 'Create Account' : 'Sign In'}</span>
-                  <ArrowRight size={16} />
-                </>
-              )}
+            <button type="submit" disabled={isLoading} className="min-h-12 w-full rounded-xl bg-ocean-800 font-semibold text-white hover:bg-ocean-900 disabled:opacity-60">
+              {isLoading ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}
             </button>
 
-            {/* Divider */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ flex: 1, height: '1px', background: 'rgba(10,37,64,0.08)' }} />
-              <span style={{ fontSize: '0.75rem', color: '#8D9AB0' }}>or</span>
-              <div style={{ flex: 1, height: '1px', background: 'rgba(10,37,64,0.08)' }} />
-            </div>
-
-            {/* Switch mode */}
-            <div style={{ textAlign: 'center' }}>
-              <span style={{ fontSize: '0.875rem', color: '#8D9AB0' }}>
-                {isRegister ? 'Already have an account? ' : "Don't have an account? "}
-              </span>
-              <button
-                type="button"
-                onClick={() => navigate(isRegister ? '/auth' : '/auth?mode=register')}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#1565C0', fontWeight: 600, fontSize: '0.875rem', padding: 0 }}
-              >
-                {isRegister ? 'Sign In' : 'Create Account'}
-              </button>
-            </div>
+            <p className="text-center text-sm text-sand-700">
+              {isRegister ? 'Already have an account? ' : "Don't have an account? "}
+              <Link to={isRegister ? '/auth' : '/auth?mode=register'} className="inline-block py-2 font-semibold text-ocean-700 underline">
+                {isRegister ? 'Sign in' : 'Create one'}
+              </Link>
+            </p>
           </form>
-
-        </div>
-      </div>
-
-      <style>{`
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @media (max-width: 1023px) { .auth-left-panel { display: none !important; } }
-      `}</style>
-    </div>
+    </AuthLayout>
   );
 };
 
