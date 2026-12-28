@@ -1,3 +1,4 @@
+import '../../lib/leafletIcons';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldAlert, X, MapPin, Phone, ChevronRight, AlertTriangle, CheckCircle, Navigation, Route, Zap, Radio } from 'lucide-react';
@@ -8,13 +9,6 @@ import { API_BASE_URL } from '../../services/api';
 import toast from 'react-hot-toast';
 
 // Fix leaflet default icon URLs
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-});
 
 type UrgencyLevel = 'CRITICAL' | 'HIGH' | 'MODERATE';
 

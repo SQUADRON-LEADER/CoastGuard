@@ -12,7 +12,6 @@ import {
   Wifi,
   WifiOff,
   Crosshair,
-  Zap,
   Thermometer
 } from 'lucide-react';
 import { HazardType, SeverityLevel, Upload, UploadType } from '../../types';
@@ -23,8 +22,6 @@ import {
 } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { useReports } from '../../context/ReportsContext';
-import { useAccuracy } from '../../hooks/useAccuracy';
-import { AccuracyIndicator } from '../common/AccuracyIndicator';
 import { API_BASE_URL, authHeader } from '../../services/api';
 import toast from 'react-hot-toast';
 import { ImageUploadSection } from './ImageUploadSection';
@@ -33,13 +30,11 @@ interface FileWithMetadata extends File {
   id: string;
   preview: string;
   metadata?: Record<string, any>;
-  aiAnalysis?: Record<string, any>;
 }
 
 const AdvancedUploadForm: React.FC = () => {
   const { user } = useAuth();
-  const { addReport, getReportsByUser } = useReports();
-  const { accuracy, calculateAndSetAccuracy } = useAccuracy('upload');
+  const { addReport } = useReports();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     type: 'photo' as UploadType,
@@ -54,10 +49,8 @@ const AdvancedUploadForm: React.FC = () => {
   const [files, setFiles] = useState<FileWithMetadata[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [showAccuracy, setShowAccuracy] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
-  const [aiAnalysis, setAiAnalysis] = useState<Record<string, any> | null>(null);
   const [metadata, setMetadata] = useState<Record<string, any> | null>(null);
   const [isOfflineMode, setIsOfflineMode] = useState(!isOnline());
 
@@ -103,9 +96,6 @@ const AdvancedUploadForm: React.FC = () => {
     setMetadata(metadata);
   };
 
-  const handleAIAnalysis = (_fileId: string, analysis: Record<string, any>) => {
-    setAiAnalysis(analysis);
-  };
 
   const getLocation = async () => {
     setIsGettingLocation(true);
@@ -160,8 +150,7 @@ const AdvancedUploadForm: React.FC = () => {
 
     try {
       // ── Real file upload ─────────────────────────────────────────────────
-      const fallbackUrl = 'https://images.pexels.com/photos/1001682/pexels-photo-1001682.jpeg';
-      let fileUrl = fallbackUrl;
+      let fileUrl = '';
 
       const progressInterval = setInterval(() => {
         setUploadProgress(prev => {
@@ -192,6 +181,12 @@ const AdvancedUploadForm: React.FC = () => {
       }
 
       clearInterval(progressInterval);
+      if (!fileUrl) {
+        toast.error('Your file could not be uploaded, so the report was not sent. Check your connection and try again.');
+        setIsSubmitting(false);
+        setUploadProgress(0);
+        return;
+      }
       setUploadProgress(100);
 
       if (isOfflineMode) {
@@ -225,7 +220,6 @@ const AdvancedUploadForm: React.FC = () => {
           isLocal: true,
           isOfflineUpload: true,
           actionLog: [],
-          aiAnalysis: (aiAnalysis ?? undefined) as Upload['aiAnalysis'],
           metadata: (metadata ?? {}) as Upload['metadata'],
         };
         
@@ -261,29 +255,11 @@ const AdvancedUploadForm: React.FC = () => {
           isLocal: false,
           isOfflineUpload: false,
           actionLog: [],
-          aiAnalysis: (aiAnalysis ?? undefined) as Upload['aiAnalysis'],
           metadata: (metadata ?? {}) as Upload['metadata'],
         };
         
-        // Add the new report to the global state
-        const userReports = getReportsByUser(user?.id || '');
-        const isFirstUpload = userReports.length === 0;
-        const analysisConfidence = isFirstUpload ? 0.05 : 0.95;
-        const analysisUrgency = isFirstUpload ? 15 : 85;
-
         addReport({
           ...newReport,
-          aiAnalysis: {
-            confidence: analysisConfidence,
-            detectedHazards: formData.hazardType ? [formData.hazardType] : [],
-            urgencyScore: analysisUrgency,
-            sentiment: 'negative',
-            language: 'en',
-            keywords: [
-              formData.hazardType || 'hazard',
-              formData.severity || 'unknown',
-            ],
-          },
           metadata: {
             deviceInfo: 'Web Browser',
             weather: 'Unknown',
@@ -314,34 +290,13 @@ const AdvancedUploadForm: React.FC = () => {
           .catch(err => console.error('AI agent call failed:', err));
 
         
-        // Calculate accuracy for upload context
-        const uploadAccuracy = await calculateAndSetAccuracy({
-          type: formData.type,
-          hazardType: formData.hazardType,
-          severity: formData.severity,
-          hasLocation: !!formData.coordinates,
-          hasDescription: !!formData.description.trim(),
-          uploadCount: userReports.length,
-        });
-        
-        setShowAccuracy(true);
-        
-        toast.success(
-          isFirstUpload
-            ? `Report submitted! AI confidence: ${uploadAccuracy}% — low confidence on first report, upload more evidence to increase accuracy.`
-            : `Report submitted! AI confidence: ${uploadAccuracy}% — high confidence confirmed. Report sent for verification.`,
-          { 
-            duration: 6000,
-            icon: isFirstUpload ? '⚠️' : '🎯'
-          }
-        );
+        toast.success('Report sent for review.');
       }
       
       setShowSuccess(true);
       
       setTimeout(() => {
         setShowSuccess(false);
-        setShowAccuracy(false);
         // Go to community feed so user sees their report immediately
         navigate('/community');
       }, 2000);
@@ -378,28 +333,10 @@ const AdvancedUploadForm: React.FC = () => {
             }
           </p>
           
-          {/* Accuracy Indicator */}
-          {showAccuracy && accuracy > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="mb-6"
-            >
-              <div className="bg-gradient-to-r from-green-50 to-teal-50 rounded-2xl p-4 border border-green-200">
-                <h3 className="text-sm font-medium text-gray-700 mb-2">AI Analysis Complete</h3>
-                <AccuracyIndicator accuracy={accuracy} showDetails={true} size="lg" />
-                <p className="text-xs text-gray-500 mt-2">
-                  High accuracy indicates strong evidence and clear documentation
-                </p>
-              </div>
-            </motion.div>
-          )}
           
           <div className="space-y-2 text-sm text-gray-500">
             <p>Files processed and optimized</p>
             <p>Location data captured</p>
-            <p>AI analysis completed</p>
           </div>
         </motion.div>
       </div>
@@ -481,7 +418,6 @@ const AdvancedUploadForm: React.FC = () => {
               files={files}
               onFilesChange={setFiles}
               onMetadataExtracted={handleMetadataExtracted}
-              onAIAnalysis={handleAIAnalysis}
             />
             {files.length === 0 && (
               <p className="text-sm text-red-500 flex items-center space-x-1 -mt-2">
@@ -490,39 +426,6 @@ const AdvancedUploadForm: React.FC = () => {
               </p>
             )}
 
-            {/* AI Analysis Results */}
-            {aiAnalysis && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-6 p-4 bg-purple-50 border border-purple-200 rounded-xl"
-              >
-                <div className="flex items-center space-x-2 mb-3">
-                  <Zap className="h-5 w-5 text-purple-600" />
-                  <h4 className="font-bold text-purple-800">AI Analysis Results</h4>
-                </div>
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <span className="text-purple-600">Confidence:</span>
-                    <span className="ml-2 font-bold">{(aiAnalysis.confidence * 100).toFixed(1)}%</span>
-                  </div>
-                  <div>
-                    <span className="text-purple-600">Urgency Score:</span>
-                    <span className="ml-2 font-bold">{aiAnalysis.urgencyScore}/100</span>
-                  </div>
-                </div>
-                <div className="mt-2">
-                  <span className="text-purple-600 text-sm">Detected Hazards:</span>
-                  <div className="flex flex-wrap gap-1 mt-1">
-                    {aiAnalysis.detectedHazards.map((hazard: string, index: number) => (
-                      <span key={index} className="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-xs">
-                        {hazard.replace('_', ' ')}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            )}
             <div className="grid md:grid-cols-2 gap-8">
               {/* Left Column */}
               <div className="space-y-6">
@@ -729,7 +632,6 @@ const AdvancedUploadForm: React.FC = () => {
                 <div className="mt-3 space-y-1 text-sm text-blue-700">
                   <p>✅ Processing files and metadata</p>
                   <p>✅ Extracting location data</p>
-                  <p>✅ Running AI hazard analysis</p>
                 </div>
               </motion.div>
             )}
