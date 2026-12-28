@@ -2,7 +2,8 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { User, AuthState, UserRole } from '../types';
 import { isAxiosError } from 'axios';
 import { api } from '../lib/mongodb';
-import { TOKEN_KEY } from '../services/api';
+import toast from 'react-hot-toast';
+import { TOKEN_KEY, SESSION_EXPIRED } from '../services/api';
 
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<void>;
@@ -136,6 +137,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       isLoading: false,
     });
   };
+
+  useEffect(() => {
+    const expire = () => {
+      logout();
+      toast('Your session ended. Please sign in again.', { id: 'session' });
+    };
+    window.addEventListener(SESSION_EXPIRED, expire);
+    return () => window.removeEventListener(SESSION_EXPIRED, expire);
+  }, []);
 
   const updateUserLocation = async (location: { lat: number; lng: number; address: string }) => {
     if (authState.user) {
