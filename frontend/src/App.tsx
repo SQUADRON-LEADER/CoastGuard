@@ -1,11 +1,10 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ReportsProvider } from './context/ReportsContext';
 import { Toaster } from 'react-hot-toast';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
-import LoadingScreen from './components/layout/LoadingScreen';
 import LandingPage from './components/home/LandingPage';
 import AuthPage from './components/auth/AuthPage';
 const UserDashboard = lazy(() => import('./components/dashboard/UserDashboard'));
@@ -247,26 +246,11 @@ const AppRoutes: React.FC = () => {
 };
 
 function App() {
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
-
-  useEffect(() => {
-    // Simulate initial app loading
-    const timer = setTimeout(() => {
-      setIsInitialLoading(false);
-    }, 3000); // 3 seconds minimum loading time
-
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <Router>
       <AuthProvider>
         <ReportsProvider>
-          <LoadingScreen 
-            isLoading={isInitialLoading}
-            onLoadingComplete={() => setIsInitialLoading(false)}
-          />
-          {!isInitialLoading && <AppRoutes />}
+          <AppRoutes />
         </ReportsProvider>
       </AuthProvider>
     </Router>
