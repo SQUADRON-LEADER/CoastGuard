@@ -265,8 +265,8 @@ export function generateThumbnail(file: File): Promise<string> {
       reader.onload = (e) => resolve(e.target?.result as string);
       reader.readAsDataURL(file);
     } else {
-      // Return placeholder for non-image files
-      resolve('https://images.pexels.com/photos/1001682/pexels-photo-1001682.jpeg?w=300');
+      // No preview for non-image files
+      resolve('');
     }
   });
 }

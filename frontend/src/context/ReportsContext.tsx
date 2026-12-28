@@ -1,7 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { Upload } from '../types';
-import { ApiService } from '../services/api';
+import { ApiService, TOKEN_KEY } from '../services/api';
+import { useAuth } from './AuthContext';
+import { getOfflineQueue } from '../lib/utils';
+import { syncQueue } from '../lib/offlineSync';
 
 interface ReportsContextType {
   reports: Upload[];
@@ -30,11 +33,34 @@ export const ReportsProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [reports, setReports] = useState<Upload[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { user } = useAuth();
 
   // Load reports from API on initialization
   useEffect(() => {
     loadReports();
   }, []);
+
+  // Reports saved while offline are sent when the connection is back
+  useEffect(() => {
+    let running = false;
+    const sync = async () => {
+      const queue = getOfflineQueue();
+      if (running || !navigator.onLine || !queue.length || !localStorage.getItem(TOKEN_KEY)) return;
+      running = true;
+      const left = await syncQueue(queue, ({ id: _localId, ...report }) => ApiService.createReport(report));
+      // Keep anything queued while this was running
+      const added = getOfflineQueue().slice(queue.length);
+      localStorage.setItem('offline_upload_queue', JSON.stringify([...left, ...added]));
+      running = false;
+      if (left.length < queue.length) {
+        toast.success(`Sent ${queue.length - left.length} report(s) saved while offline`);
+        loadReports();
+      }
+    };
+    sync();
+    window.addEventListener('online', sync);
+    return () => window.removeEventListener('online', sync);
+  }, [user?.id]);
 
   const loadReports = async () => {
     setLoading(true);
