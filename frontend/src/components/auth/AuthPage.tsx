@@ -1,3 +1,5 @@
+import LanguageField from './LanguageField';
+import { useTranslation } from 'react-i18next';
 import RolePicker from './RolePicker';
 import AuthLayout from './AuthLayout';
 import { validateAuth } from '../../lib/authValidation';
@@ -16,21 +18,10 @@ import {
 } from 'lucide-react';
 import { UserRole, Language } from '../../types';
 
-const LANGUAGE_OPTIONS = [
-  { value: 'en', label: 'English', code: 'EN' },
-  { value: 'hi', label: 'हिंदी', code: 'HI' },
-  { value: 'ta', label: 'தமிழ்', code: 'TA' },
-  { value: 'te', label: 'తెలుగు', code: 'TE' },
-  { value: 'ml', label: 'മലയാളം', code: 'ML' },
-  { value: 'kn', label: 'ಕನ್ನಡ', code: 'KN' },
-  { value: 'gu', label: 'ગુજરાતી', code: 'GU' },
-  { value: 'mr', label: 'मराठी', code: 'MR' },
-  { value: 'bn', label: 'বাংলা', code: 'BN' },
-];
-
 const AuthPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { login, register } = useAuth();
+  const { i18n } = useTranslation();
 
   const isRegister = searchParams.get('mode') === 'register';
   const defaultRole = (searchParams.get('role') as UserRole) || 'community_user';
@@ -44,7 +35,7 @@ const AuthPage: React.FC = () => {
     name: '',
     phone: '',
     role: defaultRole,
-    preferredLanguage: 'en' as Language,
+    preferredLanguage: (i18n.language?.split('-')[0] || 'en') as Language,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -87,32 +78,7 @@ const AuthPage: React.FC = () => {
               <>
                 <RolePicker value={formData.role} onChange={role => setFormData({ ...formData, role })} />
 
-                {/* Language */}
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#0A2540', marginBottom: '10px', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                    Preferred Language
-                  </label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
-                    {LANGUAGE_OPTIONS.map(lang => (
-                      <label key={lang.value} style={{
-                        display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer',
-                        padding: '8px 10px', borderRadius: '10px',
-                        border: `1.5px solid ${formData.preferredLanguage === lang.value ? '#3B9EFF' : 'rgba(10,37,64,0.1)'}`,
-                        background: formData.preferredLanguage === lang.value ? 'rgba(59,158,255,0.06)' : '#F8FAFD',
-                        transition: 'all 0.15s',
-                        fontSize: '0.75rem', fontWeight: 500, color: '#061829',
-                      }}>
-                        <input type="radio" name="lang" value={lang.value}
-                          checked={formData.preferredLanguage === lang.value}
-                          onChange={e => setFormData({ ...formData, preferredLanguage: e.target.value as Language })}
-                          style={{ position: 'absolute', opacity: 0, pointerEvents: 'none' }}
-                        />
-                        <span style={{ fontSize: '0.65rem', padding: '2px 6px', background: 'rgba(10,37,64,0.08)', borderRadius: '4px', fontWeight: 700 }}>{lang.code}</span>
-                        <span>{lang.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
+                <LanguageField value={formData.preferredLanguage} onChange={code => setFormData({ ...formData, preferredLanguage: code as Language })} />
 
                 {/* Name */}
                 <AuthField id="name" autoComplete="name" label="Full Name" value={formData.name}
