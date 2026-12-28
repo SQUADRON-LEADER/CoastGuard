@@ -1,3 +1,4 @@
+import { MotionConfig } from 'framer-motion';
 import { canReview } from './lib/roles';
 import React, { useState, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
@@ -260,11 +261,13 @@ const AppRoutes: React.FC = () => {
 function App() {
   return (
     <Router>
+      <MotionConfig reducedMotion="user">
       <AuthProvider>
         <ReportsProvider>
           <AppRoutes />
         </ReportsProvider>
       </AuthProvider>
+      </MotionConfig>
     </Router>
   );
 }
