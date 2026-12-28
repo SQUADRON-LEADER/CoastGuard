@@ -217,9 +217,6 @@ const LandingPage: React.FC = () => {
   const [callState, setCallState] = useState<'idle' | 'calling' | 'done' | 'error'>('idle');
   const [callMsg, setCallMsg] = useState('');
 
-  /* contact form */
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [formSent, setFormSent] = useState(false);
 
   /* cursor preview (capabilities section) */
   const previewRef = useRef<HTMLDivElement>(null);
@@ -251,11 +248,6 @@ const LandingPage: React.FC = () => {
       setCallState('error');
       setCallMsg(err instanceof Error ? err.message : 'Call failed. Try again.');
     }
-  };
-
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormSent(true);
   };
 
   return (
@@ -705,41 +697,26 @@ const LandingPage: React.FC = () => {
 
             {/* Contact form */}
             <div className="cg-reveal">
-              {formSent ? (
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', textAlign: 'center', padding: '60px 20px' }}>
-                  <div style={{ width: 64, height: 64, background: '#DBEAFE', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
-                    <Waves size={28} color="#0A2540" />
-                  </div>
-                  <h3 style={{ fontSize: '1.5rem', fontWeight: 300, letterSpacing: '-0.03em', marginBottom: 12 }}>Message received.</h3>
-                  <p style={{ color: 'rgba(6,24,41,0.5)', lineHeight: 1.6 }}>We'll get back to you within 24 hours. Meanwhile, you can <Link to="/auth?mode=register" style={{ color: '#0A2540' }}>create your account</Link>.</p>
-                </div>
-              ) : (
-                <form onSubmit={handleFormSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 32 }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.2em', color: 'rgba(6,24,41,0.4)', marginBottom: 8 }}>Name</label>
-                      <input type="text" placeholder="Your name" required className="cg-input" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
-                    </div>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.2em', color: 'rgba(6,24,41,0.4)', marginBottom: 8 }}>Email</label>
-                      <input type="email" placeholder="you@district.gov" required className="cg-input" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
-                    </div>
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.2em', color: 'rgba(6,24,41,0.4)', marginBottom: 8 }}>Your message</label>
-                    <textarea rows={4} placeholder="What coastal area are you protecting, and what do you need?" required className="cg-input" style={{ resize: 'none' }} value={formData.message} onChange={e => setFormData({ ...formData, message: e.target.value })} />
-                  </div>
-                  <button type="submit" style={{
-                    alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 10,
-                    background: '#0A2540', color: 'white', border: 'none', cursor: 'pointer',
-                    fontWeight: 500, fontSize: '1rem', padding: '14px 28px', borderRadius: '9999px',
-                    boxShadow: '0 8px 32px rgba(10,37,64,0.3)', transition: 'all 0.3s',
-                    fontFamily: "'Inter', sans-serif",
-                  }}>
-                    Send message <ArrowRight size={16} />
-                  </button>
-                </form>
-              )}
+              <h3 style={{ fontSize: '1.5rem', fontWeight: 500, letterSpacing: '-0.02em', margin: '0 0 8px' }}>If someone is in danger, call first</h3>
+              <p style={{ color: '#42526B', lineHeight: 1.6, margin: '0 0 24px' }}>Get to safety, then report what you saw.</p>
+              <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 32px' }}>
+                {[
+                  ['Coast Guard: distress at sea', '1554'],
+                  ['National emergency number', '112'],
+                  ['Disaster helpline', '1078'],
+                  ['NDRF control room', '+91 97110 77372'],
+                ].map(([label, number]) => (
+                  <li key={number} style={{ borderTop: '1px solid rgba(6,24,41,0.12)' }}>
+                    <a href={`tel:${number.replace(/ /g, '')}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '16px 0', color: '#061829', textDecoration: 'none' }}>
+                      <span>{label}</span>
+                      <strong style={{ whiteSpace: 'nowrap' }}>{number}</strong>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <a href="https://github.com/SQUADRON-LEADER/CoastGuard/issues" target="_blank" rel="noreferrer" style={{ color: '#0A2540', fontWeight: 500 }}>
+                Report a problem with the platform
+              </a>
             </div>
           </div>
 
