@@ -1,5 +1,6 @@
 import React from 'react';
 import BackgroundVideo from '../common/BackgroundVideo';
+import SmartImage from '../common/SmartImage';
 import { motion } from 'framer-motion';
 import { UploadCloud, MapPin, Bell, BadgeCheck, Map, BarChart3, Trophy, Activity, Waves, ArrowUpRight, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -206,7 +207,7 @@ const UserDashboard: React.FC = () => {
               {userReports.length > 0 ? (
                 userReports.slice(0, 4).map(report => (
                   <div key={report.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px', background: '#F8FAFD', borderRadius: '12px', border: '1px solid rgba(10,37,64,0.06)' }}>
-                    <img
+                    <SmartImage
                       src={report.thumbnailUrl || report.fileUrl}
                       alt={report.title}
                       style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: '8px', flexShrink: 0 }}
