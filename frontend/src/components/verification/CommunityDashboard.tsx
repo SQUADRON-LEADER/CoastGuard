@@ -1,3 +1,4 @@
+import { canVerify } from '../../lib/verdict';
 import Avatar from '../common/Avatar';
 import ReportMedia from '../common/ReportMedia';
 import React, { useState, useEffect } from 'react';
@@ -617,6 +618,8 @@ const CommunityDashboard: React.FC = () => {
                     </div>
                   </div>
 
+                  <p className="mt-4 text-sm text-sand-800">Verifying needs all four ratings with an average of 3 or more. If the report scores lower, reject it instead.</p>
+
                   <div className="flex space-x-3 mt-6">
                     <button
                       onClick={() => setShowValidationModal(false)}
@@ -626,10 +629,10 @@ const CommunityDashboard: React.FC = () => {
                     </button>
                     <button
                       onClick={submitValidation}
-                      disabled={!validationForm.accuracy || !validationForm.relevance || !validationForm.safety || !validationForm.completeness}
+                      disabled={!canVerify([validationForm.accuracy, validationForm.relevance, validationForm.safety, validationForm.completeness])}
                       className="flex-1 btn-primary py-3 rounded-xl disabled:opacity-50"
                     >
-                      Submit Validation
+                      Mark verified
                     </button>
                   </div>
                 </div>
