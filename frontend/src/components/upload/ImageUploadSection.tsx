@@ -83,6 +83,8 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
   }, [handleFiles]);
 
   const removeFile = useCallback((fileId: string) => {
+    const removed = files.find(file => file.id === fileId);
+    if (removed) URL.revokeObjectURL(removed.preview);
     const updatedFiles = files.filter(file => file.id !== fileId);
     onFilesChange(updatedFiles);
   }, [files, onFilesChange]);
@@ -142,6 +144,8 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                     alt={file.name}
                     className="w-full h-full object-cover"
                   />
+                ) : file.type.startsWith('video/') ? (
+                  <video src={file.preview} className="w-full h-full object-cover" controls muted playsInline preload="metadata" />
                 ) : (
                   <div className="flex items-center justify-center h-full">
                     <FileText className="h-12 w-12 text-gray-400" />
@@ -149,7 +153,9 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                 )}
                 
                 <button
+                  type="button"
                   onClick={() => removeFile(file.id)}
+                  aria-label={`Remove ${file.name}`}
                   className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
                 >
                   <X className="h-4 w-4" />
