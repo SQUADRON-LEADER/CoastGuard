@@ -1,5 +1,6 @@
+import { canReview } from './lib/roles';
 import React, { useState, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ReportsProvider } from './context/ReportsContext';
 import { Toaster } from 'react-hot-toast';
@@ -31,6 +32,21 @@ const ReliefCampTracker = lazy(() => import('./components/help/ReliefCampTracker
 const DisasterGuides = lazy(() => import('./components/help/DisasterGuides'));
 const VolunteerDispatch = lazy(() => import('./components/community/VolunteerDispatch'));
 
+
+const ReviewerRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user } = useAuth();
+  return (
+    <ProtectedRoute>
+      {canReview(user) ? <>{children}</> : (
+        <div className="mx-auto max-w-md px-4 py-24 text-center">
+          <h1 className="text-2xl font-bold text-ocean-900">This page is for reviewers</h1>
+          <p className="mt-2 text-sand-800">Validators and approved verifiers can review reports.</p>
+          <Link to="/dashboard" className="btn-primary mt-6">Back to your dashboard</Link>
+        </div>
+      )}
+    </ProtectedRoute>
+  );
+};
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -123,9 +139,9 @@ const AppRoutes: React.FC = () => {
         <Route 
           path="/verify" 
           element={
-            <ProtectedRoute>
+            <ReviewerRoute>
               <VerificationPanel />
-            </ProtectedRoute>
+            </ReviewerRoute>
           } 
         />
         <Route 
