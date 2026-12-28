@@ -28,7 +28,9 @@ const uploadMiddleware = multer({
   limits: { fileSize: 15 * 1024 * 1024 }, // 15 MB
   fileFilter: (_req, file, cb) => {
     const allowed = /\.(jpe?g|png|gif|webp|mp4|mov|avi|pdf)$/i;
-    cb(null, allowed.test(path.extname(file.originalname)));
+    const typeOk = /^(image\/(jpeg|png|gif|webp)|video\/(mp4|quicktime|x-msvideo|avi)|application\/pdf)$/.test(file.mimetype);
+    if (allowed.test(path.extname(file.originalname)) && typeOk) return cb(null, true);
+    cb(Object.assign(new Error('Unsupported file type'), { status: 415 }));
   },
 });
 
@@ -218,7 +220,9 @@ app.use(express.json({ limit: '15mb' })); // allow base64 payloads as offline fa
 app.use(express.urlencoded({ extended: true, limit: '15mb' })); // required for Twilio form-encoded webhooks
 
 // Serve uploaded files statically
-app.use('/uploads', express.static(uploadsDir));
+app.use('/uploads', express.static(uploadsDir, {
+  setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+}));
 
 // POST /api/upload  →  single file upload, returns { url }
 app.post('/api/upload', uploadMiddleware.single('file'), (req, res) => {
@@ -2335,6 +2339,13 @@ app.get('/api/reports/export/csv', async (req, res) => {
 
 
 
+
+// Upload errors (too large, wrong type) as JSON instead of an HTML stack trace
+app.use((err, _req, res, next) => {
+  const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : err.status;
+  if (!status) return next(err);
+  res.status(status).json({ error: status === 413 ? 'File is larger than 15 MB' : err.message });
+});
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
