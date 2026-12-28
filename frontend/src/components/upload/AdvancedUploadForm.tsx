@@ -160,8 +160,7 @@ const AdvancedUploadForm: React.FC = () => {
 
     try {
       // ── Real file upload ─────────────────────────────────────────────────
-      const fallbackUrl = 'https://images.pexels.com/photos/1001682/pexels-photo-1001682.jpeg';
-      let fileUrl = fallbackUrl;
+      let fileUrl = '';
 
       const progressInterval = setInterval(() => {
         setUploadProgress(prev => {
@@ -192,6 +191,12 @@ const AdvancedUploadForm: React.FC = () => {
       }
 
       clearInterval(progressInterval);
+      if (!fileUrl) {
+        toast.error('Your file could not be uploaded, so the report was not sent. Check your connection and try again.');
+        setIsSubmitting(false);
+        setUploadProgress(0);
+        return;
+      }
       setUploadProgress(100);
 
       if (isOfflineMode) {
