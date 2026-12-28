@@ -92,7 +92,7 @@ const CommunityDashboard: React.FC = () => {
     }));
     
     setUserVotes(prev => ({ ...prev, [uploadId]: voteType }));
-    toast.success(`Vote recorded! +2 community points`);
+    toast('Votes are not saved yet, so this one is only on your screen.', { id: 'local-only' });
   };
 
   const openValidationModal = (upload: Upload) => {
@@ -175,7 +175,7 @@ const CommunityDashboard: React.FC = () => {
     }));
     
     setNewComment('');
-    toast.success('Comment added! (+3 community points)');
+    toast('Comments are not saved yet, so this one is only on your screen.', { id: 'local-only' });
   };
 
   const StarRating: React.FC<{ value: number; onChange: (value: number) => void; readonly?: boolean }> = ({ 

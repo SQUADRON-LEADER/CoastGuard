@@ -1,3 +1,4 @@
+import { canReview } from '../../lib/roles';
 import Avatar from '../common/Avatar';
 import ReportMedia from '../common/ReportMedia';
 import React, { useState, useEffect } from 'react';
@@ -22,7 +23,7 @@ import toast from 'react-hot-toast';
 
 const CommunityFeed: React.FC = () => {
   const { user } = useAuth();
-  const { reports } = useReports();
+  const { reports, updateReport } = useReports();
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [filter, setFilter] = useState<'all' | 'local' | 'verified'>('all');
   const [sortBy, setSortBy] = useState<'recent' | 'popular'>('recent');
@@ -80,18 +81,7 @@ const CommunityFeed: React.FC = () => {
     
     setUserVotes(prev => ({ ...prev, [uploadId]: voteType }));
     
-    // Enhanced feedback with points
-    if (voteType === 'up') {
-      toast.success('👍 Upvote recorded! +5 community points', {
-        icon: '⬆️',
-        duration: 3000,
-      });
-    } else {
-      toast.success('👎 Downvote recorded - helping improve report quality', {
-        icon: '⬇️',
-        duration: 3000,
-      });
-    }
+    toast('Votes are not saved yet, so this one is only on your screen.', { id: 'local-only' });
   };
 
   const handleComment = (uploadId: string) => {
@@ -120,10 +110,7 @@ const CommunityFeed: React.FC = () => {
     }));
 
     setNewComments(prev => ({ ...prev, [uploadId]: '' }));
-    toast.success('💬 Comment added! +2 community points', {
-      icon: '💬',
-      duration: 3000,
-    });
+    toast('Comments are not saved yet, so this one is only on your screen.', { id: 'local-only' });
   };
 
   const toggleComments = (uploadId: string) => {
@@ -143,37 +130,14 @@ const CommunityFeed: React.FC = () => {
     }
   };
 
-  const handleFlag = (uploadId: string) => {
-    // Add confirmation dialog for flagging
-    if (!confirm('Are you sure you want to flag this report for review? This will notify protectors.')) {
-      return;
+  const handleFlag = async (uploadId: string) => {
+    if (!confirm('Flag this report for another reviewer to check?')) return;
+    try {
+      await updateReport(uploadId, { verificationStatus: 'flagged', flagReason: `Flagged by ${user?.name}` });
+      toast.success('Report flagged');
+    } catch (error) {
+      toast.error(`Not flagged. ${(error as Error).message}`);
     }
-    
-    setUploads(prev => prev.map(upload => {
-      if (upload.id === uploadId) {
-        return {
-          ...upload,
-          verificationStatus: 'flagged' as const,
-          flagReason: `Flagged by community member: ${user?.name || 'Anonymous'}`,
-          actionLog: [
-            ...(upload.actionLog || []),
-            {
-              id: Date.now().toString(),
-              action: 'Report Flagged',
-              performedBy: user?.name || 'Community Member',
-              timestamp: new Date(),
-              details: 'Flagged by community for protector review',
-              previousStatus: upload.verificationStatus,
-              newStatus: 'flagged',
-            }
-          ]
-        };
-      }
-      return upload;
-    }));
-    toast.success('🚩 Report flagged for protector review - Thank you for helping maintain quality!', {
-      duration: 4000,
-    });
   };
 
   const getVerificationBadge = (status: string) => {
@@ -299,6 +263,7 @@ const CommunityFeed: React.FC = () => {
                   </div>
                   <div className="flex items-center space-x-2">
                     {getVerificationBadge(upload.verificationStatus)}
+                    {canReview(user) && upload.userId !== user?.id && (
                     <button
                       onClick={() => handleFlag(upload.id)}
                       className="p-1 text-gray-400 hover:text-red-500 transition-colors"
@@ -306,6 +271,7 @@ const CommunityFeed: React.FC = () => {
                     >
                       <Flag className="h-4 w-4" />
                     </button>
+                    )}
                   </div>
                 </div>
 
