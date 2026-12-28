@@ -1,8 +1,9 @@
+import { ROLES, canReview } from '../../lib/roles';
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { 
-  User, 
+  
   LogOut, 
   Menu, 
   X} from 'lucide-react';
@@ -20,18 +21,15 @@ const Header: React.FC = () => {
 
   // One list for desktop and mobile, so phones never lose a page
   const navLinks = [
-    { to: '/dashboard', label: user?.role === 'verifier_protector' ? 'Dashboard (Verifier)' : user?.role === 'community_validator' ? 'Dashboard (Community)' : t('nav.dashboard') },
+    { to: '/dashboard', label: t('nav.dashboard') },
     { to: '/map', label: 'Interactive Map' },
     { to: '/weather', label: 'Weather & Tide' },
     { to: '/shelters', label: 'Relief Camps' },
     { to: '/emergency-contacts', label: 'SOS Helplines' },
     { to: '/guides', label: 'Survival Guides' },
     ...(user?.role === 'community_user' ? [{ to: '/upload', label: 'Submit Report' }] : []),
-    ...(user?.role === 'verifier_protector' ? [
-      { to: '/verify', label: t('nav.verify') },
-      { to: '/analytics', label: t('nav.analytics') },
-    ] : []),
-    ...(user?.role === 'community_validator' ? [{ to: '/community-dashboard', label: t('nav.validation') }] : []),
+    ...(canReview(user) ? [{ to: '/verify', label: t('nav.verify') }] : []),
+    ...(user?.role === 'verifier_protector' ? [{ to: '/analytics', label: t('nav.analytics') }] : []),
     { to: '/community', label: t('nav.community') },
     { to: '/leaderboard', label: t('nav.leaderboard') },
   ];
@@ -128,21 +126,13 @@ const Header: React.FC = () => {
                   <div className="hidden sm:flex items-center space-x-2 px-2.5 py-1.5 rounded-xl"
                     style={{ background: 'rgba(10,37,64,0.05)', border: '1px solid rgba(10,37,64,0.07)' }}
                   >
-                    <div style={{
-                      width: 28, height: 28, borderRadius: '8px',
-                      background: [
-                        user?.role === 'verifier_protector' ? 'linear-gradient(135deg, #FF5A5F, #E0484D)' :
-                        user?.role === 'community_validator' ? 'linear-gradient(135deg, #059669, #047857)' :
-                        'linear-gradient(135deg, #0A2540, #1565C0)'
-                      ].join(''),
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                    }}>
-                      <User className="h-3.5 w-3.5 text-white" />
+                    <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${user ? ROLES[user.role].solid : ''}`}>
+                      {user && React.createElement(ROLES[user.role].icon, { className: 'h-3.5 w-3.5 text-white', 'aria-hidden': true })}
                     </div>
                     <div className="hidden md:block">
                       <p className="text-xs font-semibold text-ocean-800 max-w-[90px] truncate leading-none" style={{ marginBottom: '2px' }}>{user?.name}</p>
-                      <p className="text-ocean-400 leading-none" style={{ fontSize: '0.62rem' }}>
-                        {user?.role === 'verifier_protector' ? 'Verifier' : user?.role === 'community_validator' ? 'Validator' : 'Community'}
+                      <p className="text-sand-700 leading-none" style={{ fontSize: '0.62rem' }}>
+                        {user && ROLES[user.role].short}
                       </p>
                     </div>
                   </div>
