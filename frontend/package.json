@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "check:media": "node --experimental-strip-types scripts/mediaKind.check.mjs",
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
