@@ -5,7 +5,6 @@ import {
   Anchor, 
   User, 
   LogOut, 
-  Search, 
   Menu, 
   X, 
   Settings, 
@@ -25,8 +24,6 @@ const Header: React.FC = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [showSearch, setShowSearch] = useState(false);
 
   const currentPage = location.pathname;
 
@@ -127,16 +124,10 @@ const Header: React.FC = () => {
               <button
                 className="lg:hidden p-2 text-ocean-800/60 hover:text-ocean-800 hover:bg-ocean-50 rounded-lg transition-all duration-200"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={mobileMenuOpen}
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </button>
-
-              {/* Search */}
-              <button 
-                className="p-2 text-ocean-800/60 hover:text-ocean-800 hover:bg-ocean-50 rounded-lg transition-all duration-200"
-                onClick={() => setShowSearch(!showSearch)}
-              >
-                <Search className="h-[18px] w-[18px]" />
               </button>
 
               <LanguageSwitcher />
@@ -168,6 +159,7 @@ const Header: React.FC = () => {
                     onClick={logout}
                     className="p-2 text-ocean-800/40 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-all duration-200"
                     title="Sign out"
+                    aria-label="Sign out"
                   >
                     <LogOut className="h-[18px] w-[18px]" />
                   </button>
@@ -191,29 +183,6 @@ const Header: React.FC = () => {
           )}
         </div>
         
-        {/* Search Bar */}
-        <AnimatePresence>
-          {showSearch && (
-            <motion.div 
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="pb-3 overflow-hidden"
-            >
-              <div className="relative max-w-lg mx-auto">
-                <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 h-4 w-4 text-ocean-400" />
-                <input
-                  type="text"
-                  placeholder={t('nav.searchPlaceholder')}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-sand-50 border border-ocean-100 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500/30 focus:border-ocean-300 transition-all placeholder:text-ocean-400"
-                />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         {/* Mobile Menu */}
         <AnimatePresence>
           {mobileMenuOpen && (
