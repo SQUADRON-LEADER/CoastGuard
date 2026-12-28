@@ -24,7 +24,6 @@ import MultilingualChatbot from './components/chat/MultilingualChatbot';
 import WhatsAppHelp from './components/help/WhatsAppHelp';
 import TwilioDisasterCall from './components/help/TwilioDisasterCall';
 import EvacuationAdvisor from './components/help/EvacuationAdvisor';
-// const VerificationDashboard = lazy(() => import('./components/verification/VerifierDashboard'));
 const CommunityDashboard = lazy(() => import('./components/verification/CommunityDashboard'));
 const WeatherAdvisoryBanner = lazy(() => import('./components/home/WeatherAdvisoryBanner'));
 const EmergencyContactDirectory = lazy(() => import('./components/help/EmergencyContactDirectory'));
