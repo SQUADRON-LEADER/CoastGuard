@@ -181,8 +181,28 @@ const speechToDisaster = (speech) => {
   return 'unknown';
 };
 
+// ── Rate limiting for paid or abusable endpoints ─────────────────────────────
+// shortcut: in-memory, per instance; move to a shared store if the API is scaled out
+function rateLimit(max, windowMs) {
+  const hits = new Map();
+  setInterval(() => hits.clear(), windowMs).unref();
+  return (req, res, next) => {
+    const count = (hits.get(req.ip) || 0) + 1;
+    hits.set(req.ip, count);
+    if (count > max) return res.status(429).json({ error: 'Too many requests. Please wait and try again.' });
+    next();
+  };
+}
+const MINUTE = 60 * 1000;
+
 // Middleware
+app.set('trust proxy', 1); // Render terminates TLS in front of the app
 app.use(cors());
+app.use('/api/twilio/call', rateLimit(3, 10 * MINUTE));
+app.use('/api/ai-report-email', rateLimit(5, 10 * MINUTE));
+app.use('/api/ai-evacuation', rateLimit(10, 10 * MINUTE));
+app.use('/api/chat', rateLimit(30, 10 * MINUTE));
+app.use('/api/auth', rateLimit(20, 10 * MINUTE));
 app.use(express.json({ limit: '15mb' })); // allow base64 payloads as offline fallback
 app.use(express.urlencoded({ extended: true, limit: '15mb' })); // required for Twilio form-encoded webhooks
 
