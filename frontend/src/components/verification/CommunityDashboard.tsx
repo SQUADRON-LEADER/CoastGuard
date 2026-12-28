@@ -109,23 +109,18 @@ const CommunityDashboard: React.FC = () => {
       verifiedAt: new Date(),
     };
 
-    setUploads(prev =>
-      prev.map(upload =>
-        upload.id === selectedUpload.id ? { ...upload, ...updatedFields } : upload
-      )
-    );
-
     try {
       await updateReport(selectedUpload.id, updatedFields);
     } catch (error) {
-      console.error('Failed to persist validation status:', error);
+      toast.error(`Not saved. ${(error as Error).message}`);
+      return;
     }
 
     setShowValidationModal(false);
     setSelectedUpload(null);
     setValidationForm({ accuracy: 0, relevance: 0, safety: 0, completeness: 0, comment: '' });
     
-    toast.success('Validation submitted! Report marked as verified (+10 community points)');
+    toast.success('Report marked as verified');
   };
 
   const openRejectModal = (upload: Upload) => {
@@ -143,19 +138,18 @@ const CommunityDashboard: React.FC = () => {
       verifiedAt: new Date(),
       flagReason: rejectionReason,
     };
-    setUploads(prev =>
-      prev.map(u => u.id === rejectTarget.id ? { ...u, ...updatedFields } : u)
-    );
     try {
       await updateReport(rejectTarget.id, updatedFields);
     } catch (err) {
-      console.error('Failed to persist rejection:', err);
+      toast.error(`Not saved. ${(err as Error).message}`);
+      setIsRejecting(false);
+      return;
     }
     setIsRejecting(false);
     setShowRejectModal(false);
     setRejectTarget(null);
     setRejectionReason('');
-    toast.success('Report rejected and flagged for review.');
+    toast.success('Report rejected');
   };
 
   const addComment = (uploadId: string) => {
